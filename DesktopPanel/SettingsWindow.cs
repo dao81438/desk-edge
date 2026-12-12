@@ -30,6 +30,7 @@ internal sealed class SettingsWindow : Window
     private readonly CheckBox locked;
     private readonly CheckBox pinned;
     private bool syncing;
+    private FrameworkElement? titleDragArea;
 
     public SettingsWindow(PanelWindow panel, PreferencesStore store, ThemeCatalog themes)
     {
@@ -49,7 +50,12 @@ internal sealed class SettingsWindow : Window
         MinWidth = 520;
         MinHeight = 420;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        SourceInitialized += (_, _) => NativeWindow.Configure(new WindowInteropHelper(this).Handle, false);
+        SourceInitialized += (_, _) =>
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            NativeWindow.Configure(handle, false);
+            HwndSource.FromHwnd(handle).AddHook(TitleHitTest);
+        };
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
             Source = new Uri("/DesktopPanel;component/SettingsChrome.xaml", UriKind.Relative),
@@ -191,17 +197,26 @@ internal sealed class SettingsWindow : Window
         var appIcon = new Image { Width = 29, Height = 29, Source = decoder.Frames.MinBy(frame => Math.Abs(frame.PixelWidth - 32)) };
         var title = Ui.Buttons(appIcon, Ui.Text("面板设置", 19, true));
         var dragArea = new Border { Child = title, Background = Brushes.Transparent, MinHeight = 39 };
-        dragArea.MouseLeftButtonDown += (_, args) =>
-        {
-            if (args.ButtonState == MouseButtonState.Pressed)
-            {
-                DragMove();
-                args.Handled = true;
-            }
-        };
+        titleDragArea = dragArea;
         var minimize = Ui.IconButton("\uE921", "最小化设置窗口", () => WindowState = WindowState.Minimized);
         var close = Ui.IconButton("\uE8BB", "关闭设置窗口", Close);
         return Ui.Split(dragArea, Ui.Buttons(minimize, close));
+    }
+
+    private nint TitleHitTest(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
+    {
+        const int wmNcHitTest = 0x0084;
+        const int htCaption = 2;
+        if (message != wmNcHitTest || titleDragArea is not { IsLoaded: true } area)
+            return 0;
+
+        long screen = lParam.ToInt64();
+        var point = area.PointFromScreen(new Point(unchecked((short)screen), unchecked((short)(screen >> 16))));
+        if (point.X < 0 || point.Y < 0 || point.X >= area.ActualWidth || point.Y >= area.ActualHeight)
+            return 0;
+
+        handled = true;
+        return htCaption;
     }
 
     private static Button ButtonWithIcon(string glyph, string name, Action click)
