@@ -71,6 +71,8 @@ internal sealed class SettingsWindow : Window
         Ui.Gap(general);
         general.Children.Add(BuildHotKey());
         Ui.Gap(general);
+        general.Children.Add(BuildAutoHide());
+        Ui.Gap(general);
         general.Children.Add(BuildAutoStart());
         body.Children.Add(Ui.Box(general));
 
@@ -145,6 +147,47 @@ internal sealed class SettingsWindow : Window
         syncBackground();
         syncCards();
         status.Text = "主题已重新加载。";
+    }
+
+    private FrameworkElement BuildAutoHide()
+    {
+        var section = Ui.Stack();
+        var enabled = Toggle("一段时间未点击面板时自动收起");
+        enabled.IsChecked = store.Value.AutoHide;
+        section.Children.Add(enabled);
+        var seconds = new TextBox
+        {
+            Text = store.Value.AutoHideSeconds.ToString(),
+            Width = 66, MaxLength = 4, MinHeight = 30, VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        AutomationProperties.SetName(seconds, "自动收起等待秒数");
+        var feedback = Ui.Note($"等待 {AutoHideDuration.MinimumSeconds}–{AutoHideDuration.MaximumSeconds} 秒。");
+        var save = Ui.Button("保存时长", SaveDuration);
+        var row = Ui.Buttons(seconds, Ui.Text("秒"), save);
+        section.Children.Add(row);
+        section.Children.Add(feedback);
+        enabled.Click += (_, _) => panel.UpdateAutoHide(enabled.IsChecked == true, store.Value.AutoHideSeconds);
+        seconds.KeyDown += (_, args) =>
+        {
+            if (args.Key == Key.Enter)
+            {
+                args.Handled = true;
+                SaveDuration();
+            }
+        };
+        return section;
+
+        void SaveDuration()
+        {
+            if (!int.TryParse(seconds.Text, out int value) || !AutoHideDuration.IsValid(value))
+            {
+                feedback.Text = $"请输入 {AutoHideDuration.MinimumSeconds} 到 {AutoHideDuration.MaximumSeconds} 之间的秒数。";
+                return;
+            }
+            panel.UpdateAutoHide(enabled.IsChecked == true, value);
+            seconds.Text = value.ToString();
+            feedback.Text = $"已保存等待时长：{value} 秒。";
+        }
     }
 
     private FrameworkElement BuildAutoStart()

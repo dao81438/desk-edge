@@ -20,9 +20,13 @@ internal sealed class PanelWindow : Window
     private readonly DispatcherTimer timer;
     private readonly Dictionary<string, long> refreshDue = new(StringComparer.Ordinal);
     private NativeWindow.Point? lastHoverPoint;
+    private NativeWindow.Point? automaticCollapsePoint;
     private readonly DispatcherTimer dragTimer;
+    private readonly DispatcherTimer autoHideTimer;
     private readonly DispatcherTimer hoverTimer;
     private readonly Forms.NotifyIcon tray;
+    private readonly System.IO.Stream programIconData;
+    private readonly System.Drawing.Icon programIcon;
     private SettingsWindow? settings;
     private FrameworkElement? dragHandle;
     private Border? collapsedHandle;
@@ -67,9 +71,12 @@ internal sealed class PanelWindow : Window
         menu.Items.Add("面板设置", null, (_, _) => Dispatcher.InvokeAsync(OpenSettings));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("退出", null, (_, _) => Dispatcher.InvokeAsync(Exit));
+        programIconData = typeof(PanelWindow).Assembly.GetManifestResourceStream("DesktopPanel.AppIcon")!;
+        programIcon = new System.Drawing.Icon(programIconData, Forms.SystemInformation.SmallIconSize);
         tray = new Forms.NotifyIcon
         {
-            Text = "桌面控制", Icon = System.Drawing.SystemIcons.Application, ContextMenuStrip = menu, Visible = true,
+            Text = "桌面控制", Icon = programIcon,
+            ContextMenuStrip = menu, Visible = true,
         };
         tray.DoubleClick += (_, _) => Dispatcher.InvokeAsync(ShowPanel);
 
@@ -88,6 +95,7 @@ internal sealed class PanelWindow : Window
         {
             QueuePlacement();
             RestartRefresh();
+            RestartAutoHide();
         };
         dragTimer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher) { Interval = TimeSpan.FromMilliseconds(16) };
         dragTimer.Tick += (_, _) =>
@@ -100,6 +108,19 @@ internal sealed class PanelWindow : Window
         hoverTimer.Tick += (_, _) => UpdateHandleVisibility();
         timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher);
         timer.Tick += (_, _) => RefreshCards();
+        autoHideTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher);
+        autoHideTimer.Tick += (_, _) =>
+        {
+            autoHideTimer.Stop();
+            if (CanAutoHide())
+            {
+                automaticCollapsePoint = NativeWindow.Cursor();
+                Collapse();
+            }
+        };
+        AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => RestartAutoHide()), true);
+        AddHandler(Mouse.GotMouseCaptureEvent, new MouseEventHandler((_, _) => RestartAutoHide()), true);
+        AddHandler(Mouse.LostMouseCaptureEvent, new MouseEventHandler((_, _) => RestartAutoHide()), true);
         Render();
     }
 
@@ -114,6 +135,7 @@ internal sealed class PanelWindow : Window
         dragHandle = null;
         if (Options.Collapsed)
         {
+            autoHideTimer.Stop();
             RenderHandle();
             hoverTimer.Start();
             RestartRefresh();
@@ -254,6 +276,9 @@ internal sealed class PanelWindow : Window
             return;
 
         var point = NativeWindow.Cursor();
+        if (automaticCollapsePoint is { } origin && origin.X == point.X && origin.Y == point.Y)
+            return;
+        automaticCollapsePoint = null;
         if (lastHoverPoint is { } last && last.X == point.X && last.Y == point.Y)
             return;
         lastHoverPoint = point;
@@ -375,7 +400,12 @@ internal sealed class PanelWindow : Window
             return;
         }
         settings = new SettingsWindow(this, store, themes);
-        settings.Closed += (_, _) => settings = null;
+        RestartAutoHide();
+        settings.Closed += (_, _) =>
+        {
+            settings = null;
+            RestartAutoHide();
+        };
         settings.Show();
         settings.Activate();
     }
@@ -393,7 +423,9 @@ internal sealed class PanelWindow : Window
     private void Expand()
     {
         Options.Collapsed = false;
+        automaticCollapsePoint = null;
         Render();
+        RestartAutoHide();
         Save();
     }
 
@@ -401,6 +433,8 @@ internal sealed class PanelWindow : Window
     {
         if (Options.Collapsed)
             Expand();
+        else
+            RestartAutoHide();
         NativeWindow.Raise(hwnd, Options.Pinned);
     }
 
@@ -416,6 +450,8 @@ internal sealed class PanelWindow : Window
             handled = true;
             ShowPanel();
         }
+        if (messageId == NativeWindow.EnableChange)
+            _ = Dispatcher.InvokeAsync(RestartAutoHide, DispatcherPriority.Background);
         if (messageId is NativeWindow.DisplayChange or NativeWindow.SettingChange)
             QueuePlacement();
         return 0;
@@ -468,6 +504,7 @@ internal sealed class PanelWindow : Window
         dragStart = NativeWindow.Cursor();
         dragFrame = NativeWindow.Bounds(hwnd);
         dragging = true;
+        RestartAutoHide();
         // A nonactivating background window cannot rely on mouse capture outside its bounds.
         dragHandle.CaptureMouse();
         dragTimer.Start();
@@ -496,6 +533,7 @@ internal sealed class PanelWindow : Window
         dragging = false;
         dragTimer.Stop();
         dragHandle?.ReleaseMouseCapture();
+        RestartAutoHide();
         var frame = NativeWindow.Bounds(hwnd);
         if (frame.Left == dragFrame.Left && frame.Top == dragFrame.Top)
             return;
@@ -505,6 +543,27 @@ internal sealed class PanelWindow : Window
             Render();
             Save();
         }
+    }
+
+    internal void UpdateAutoHide(bool enabled, int seconds)
+    {
+        Options.AutoHide = enabled;
+        Options.AutoHideSeconds = AutoHideDuration.Normalize(seconds);
+        Save();
+        RestartAutoHide();
+    }
+
+    private bool CanAutoHide() =>
+        Options.AutoHide && !Options.Collapsed && !closing && IsLoaded && IsVisible &&
+        settings is null && !dragging && !IsMouseCaptureWithin && hwnd != 0 && NativeWindow.IsWindowEnabled(hwnd);
+
+    private void RestartAutoHide()
+    {
+        autoHideTimer.Stop();
+        if (!CanAutoHide())
+            return;
+        autoHideTimer.Interval = TimeSpan.FromSeconds(Options.AutoHideSeconds);
+        autoHideTimer.Start();
     }
 
     private bool ShouldRefresh(IPanelCard card) =>
@@ -572,11 +631,14 @@ internal sealed class PanelWindow : Window
         timer.Stop();
         dragTimer.Stop();
         hoverTimer.Stop();
+        autoHideTimer.Stop();
         if (hotKeyId != 0)
             NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
         tray.Visible = false;
         tray.ContextMenuStrip?.Dispose();
         tray.Dispose();
+        programIcon.Dispose();
+        programIconData.Dispose();
         foreach (var card in cards.Values)
             card.Dispose();
         Save();

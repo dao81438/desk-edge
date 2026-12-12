@@ -64,6 +64,17 @@ internal sealed record LayerAppearance(string? Color, double? Opacity)
         Opacity is { } value && double.IsFinite(value) ? Math.Clamp(value, 0, 1) : null);
 }
 
+internal static class AutoHideDuration
+{
+    public const int DefaultSeconds = 30;
+    public const int MinimumSeconds = 5;
+    public const int MaximumSeconds = 3600;
+
+    public static bool IsValid(int seconds) => seconds is >= MinimumSeconds and <= MaximumSeconds;
+
+    public static int Normalize(int seconds) => IsValid(seconds) ? seconds : DefaultSeconds;
+}
+
 internal sealed class Preferences
 {
     public string Theme { get; set; } = "dark";
@@ -75,6 +86,8 @@ internal sealed class Preferences
     public bool Locked { get; set; }
     public bool Pinned { get; set; }
     public bool Collapsed { get; set; }
+    public bool AutoHide { get; set; }
+    public int AutoHideSeconds { get; set; } = AutoHideDuration.DefaultSeconds;
     public string? Player { get; set; }
     public List<string> CardOrder { get; set; } = new();
     public HashSet<string> HiddenCards { get; set; } = new(StringComparer.Ordinal) { "device" };
@@ -104,6 +117,7 @@ internal sealed class PreferencesStore
             Value.OpenHotKey = null;
         Value.BackgroundAppearance = Value.BackgroundAppearance?.Normalized();
         Value.CardAppearance = Value.CardAppearance?.Normalized();
+        Value.AutoHideSeconds = AutoHideDuration.Normalize(Value.AutoHideSeconds);
         Value.Placement = (Value.Placement ?? new()).Normalized();
         if (Value.Collapsed && Value.Placement.Edge == Edge.Floating)
             Value.Placement = Value.Placement with { Edge = Edge.Right };

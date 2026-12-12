@@ -28,6 +28,11 @@ Equal(true, Positioning.RevealHandle(Edge.Left, handle, new() { X = -40, Y = 120
 Equal(true, Positioning.RevealHandle(Edge.Top, handle, new() { X = -20, Y = 100 }, 5, false), "top edge trigger");
 Equal(true, Positioning.RevealHandle(Edge.Bottom, handle, new() { X = -20, Y = 179 }, 5, false), "bottom edge trigger");
 
+Equal(true, AutoHideDuration.IsValid(5), "minimum auto-hide interval");
+Equal(true, AutoHideDuration.IsValid(3600), "maximum auto-hide interval");
+Equal(30, AutoHideDuration.Normalize(3601), "out-of-range auto-hide interval falls back to 30");
+Equal(30, AutoHideDuration.Normalize(0), "nonpositive auto-hide interval falls back to 30");
+
 var hotKey = new PanelHotKey(HotKeyModifiers.Control | HotKeyModifiers.Alt, 0x20);
 Equal(true, hotKey.IsValid, "Ctrl+Alt+Space is a supported shortcut");
 Equal("Ctrl + Alt + 空格", hotKey.Display(), "shortcut display");
@@ -43,6 +48,10 @@ try
     Equal("dark", store.Value.Theme, "default theme");
     Equal(true, store.Value.HiddenCards.SetEquals(["device"]), "default cards");
     Equal<PanelHotKey?>(null, store.Value.OpenHotKey, "shortcut is opt-in");
+    Equal(false, store.Value.AutoHide, "auto-hide is opt-in");
+    Equal(30, store.Value.AutoHideSeconds, "auto-hide default timeout");
+    store.Value.AutoHide = true;
+    store.Value.AutoHideSeconds = 75;
     Equal<LayerAppearance?>(null, store.Value.BackgroundAppearance, "legacy settings use the theme background");
     store.Value.Theme = "light";
     store.Value.OpenHotKey = hotKey;
@@ -58,6 +67,8 @@ try
     var loaded = new PreferencesStore(temp).Value;
     Equal("light", loaded.Theme, "theme round trip");
     Equal(hotKey, loaded.OpenHotKey, "hotkey round trip");
+    Equal(true, loaded.AutoHide, "auto-hide setting round trip");
+    Equal(75, loaded.AutoHideSeconds, "auto-hide duration round trip");
     Equal(store.Value.BackgroundAppearance, loaded.BackgroundAppearance, "background styling round trip");
     Equal(store.Value.CardAppearance, loaded.CardAppearance, "card styling and zero opacity round trip");
     Equal(store.Value.Placement, loaded.Placement, "position round trip");
@@ -115,7 +126,7 @@ if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("PANEL_TES
     }
     Equal(false, AutoStart.Read().Enabled, "autostart is off after removal");
 }
-Console.WriteLine("Panel checks passed: placement, hover, global shortcut settings, appearance, shortcuts, themes and Wi-Fi struct layouts.");
+Console.WriteLine("Panel checks passed: placement, hover, auto-hide settings, global shortcut settings, appearance, shortcuts, themes and Wi-Fi struct layouts.");
 
 static ThemeDefinition ReadTheme(string name)
 {

@@ -8,6 +8,7 @@ namespace DesktopPanel;
 internal static class NativeWindow
 {
     public const int HotKeyMessage = 0x0312;
+    public const int EnableChange = 0x000A;
     public const int MouseActivate = 0x0021;
     public const int NoActivate = 3;
     public const int DisplayChange = 0x007E;
@@ -81,6 +82,10 @@ internal static class NativeWindow
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool UnregisterHotKey(nint hwnd, int id);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsWindowEnabled(nint hwnd);
 
     public static bool LeftButtonDown() => (GetAsyncKeyState(GetSystemMetrics(23) != 0 ? 2 : 1) & 0x8000) != 0;
 
