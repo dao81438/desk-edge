@@ -67,7 +67,19 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
         try
         {
-            Process.Start(new ProcessStartInfo(item.Target) { UseShellExecute = true })?.Dispose();
+            if (item.Kind == ShortcutKind.Website && item.Browser is { } browser)
+            {
+                if (!BrowserCatalog.IsExecutable(browser))
+                {
+                    Show("指定的浏览器不可用，请在管理中重新选择。");
+                    return;
+                }
+                var open = new ProcessStartInfo(browser) { UseShellExecute = false };
+                open.ArgumentList.Add(item.Target);
+                Process.Start(open)?.Dispose();
+            }
+            else
+                Process.Start(new ProcessStartInfo(item.Target) { UseShellExecute = true })?.Dispose();
             if (status is not null)
                 status.Visibility = Visibility.Collapsed;
         }
@@ -118,6 +130,19 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         var browse = Ui.Button("浏览", Browse);
         var formStatus = Ui.Note("");
         var targetLabel = Ui.Text("", 13, true);
+        var browserOptions = new System.Collections.ObjectModel.ObservableCollection<BrowserChoice>
+        {
+            new("系统默认浏览器", null),
+        };
+        var browser = new ComboBox
+        {
+            ItemsSource = browserOptions, DisplayMemberPath = nameof(BrowserChoice.Name), MinHeight = 30,
+        };
+        System.Windows.Automation.AutomationProperties.SetName(browser, "网址浏览器");
+        bool browsersLoaded = false;
+        var browserSection = Ui.Stack(9);
+        browserSection.Children.Add(Ui.Text("浏览器", 13, true));
+        browserSection.Children.Add(Ui.Split(browser, Ui.Button("浏览其他…", PickBrowser)));
         foreach (var type in Enum.GetValues<ShortcutKind>())
         {
             var option = new RadioButton
@@ -143,6 +168,7 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         Ui.Gap(editor);
         editor.Children.Add(targetLabel);
         editor.Children.Add(Ui.Split(target, browse));
+        editor.Children.Add(browserSection);
         editor.Children.Add(formStatus);
         var apply = Ui.Button("保存", Apply, true);
         apply.IsDefault = true;
@@ -180,7 +206,36 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
             };
             target.IsReadOnly = !website;
             browse.Visibility = website ? Visibility.Collapsed : Visibility.Visible;
+            browserSection.Visibility = website ? Visibility.Visible : Visibility.Collapsed;
+            if (website && !browsersLoaded)
+            {
+                browsersLoaded = true;
+                foreach (var installed in BrowserCatalog.Installed())
+                    browserOptions.Add(installed);
+                SelectBrowser(existing?.Browser);
+            }
             formStatus.Text = "";
+        }
+
+        void PickBrowser()
+        {
+            var files = new OpenFileDialog
+            {
+                Title = "选择浏览器程序", Filter = "可执行程序 (*.exe)|*.exe", CheckFileExists = true,
+            };
+            if (files.ShowDialog(dialog) == true)
+                SelectBrowser(files.FileName);
+        }
+
+        void SelectBrowser(string? path)
+        {
+            var choice = browserOptions.FirstOrDefault(item => string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase));
+            if (choice is null && path is not null)
+            {
+                choice = new BrowserChoice(Path.GetFileNameWithoutExtension(path), path);
+                browserOptions.Add(choice);
+            }
+            browser.SelectedItem = choice ?? browserOptions[0];
         }
 
         void Browse()
@@ -221,7 +276,13 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
                 return;
             }
 
-            var item = new Shortcut(name.Text.Trim(), type, destination);
+            string? browserPath = type == ShortcutKind.Website ? (browser.SelectedItem as BrowserChoice)?.Path : null;
+            if (browserPath is not null && !BrowserCatalog.IsExecutable(browserPath))
+            {
+                formStatus.Text = "请选择现有浏览器程序，或使用系统默认浏览器。";
+                return;
+            }
+            var item = new Shortcut(name.Text.Trim(), type, destination, browserPath);
             var items = store.Value.Shortcuts;
             int index = items.FindIndex(candidate => ReferenceEquals(candidate, existing));
             if (index < 0)

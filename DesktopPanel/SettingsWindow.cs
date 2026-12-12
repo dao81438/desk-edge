@@ -36,53 +36,84 @@ internal sealed class SettingsWindow : Window
         FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI");
         Owner = panel;
         ShowInTaskbar = false;
-        Width = 438;
-        Height = 615;
-        MinWidth = 380;
+        Width = 565;
+        Height = 640;
+        MinWidth = 475;
         MinHeight = 410;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         SourceInitialized += (_, _) => NativeWindow.Configure(new WindowInteropHelper(this).Handle, false);
         SetResourceReference(BackgroundProperty, "SettingsSurface");
 
-        var body = Ui.Stack();
-        body.Margin = new Thickness(18, 14, 18, 14);
-        body.Children.Add(Ui.Text("主题", 17, true));
-        Ui.Gap(body);
+        var layout = new DockPanel();
+        layout.Margin = new Thickness(20, 16, 20, 16);
+        var header = Ui.Stack();
+        header.Children.Add(Ui.Text("面板设置", 23, true));
+        Ui.Gap(header, 12);
+        DockPanel.SetDock(header, Dock.Top);
+        layout.Children.Add(header);
+
+        var appearance = Ui.Stack();
+        appearance.Children.Add(Ui.Text("主题", 16, true));
+        Ui.Gap(appearance);
         themeRows = Ui.Stack();
-        body.Children.Add(themeRows);
-        body.Children.Add(Ui.Buttons(Ui.Button("打开主题文件夹", OpenThemes), Ui.Button("重新加载主题", ReloadThemes)));
-        Ui.Gap(body, 18);
-        body.Children.Add(Ui.Text("配色与透明度", 17, true));
-        Ui.Gap(body);
+        appearance.Children.Add(themeRows);
+        appearance.Children.Add(Ui.Buttons(Ui.Button("打开主题文件夹", OpenThemes), Ui.Button("重新加载主题", ReloadThemes)));
+        Ui.Gap(appearance, 17);
+        appearance.Children.Add(BuildTypeface());
+        appearance.Children.Add(Ui.Text("配色与透明度", 16, true));
+        Ui.Gap(appearance);
         var background = BuildAppearance("面板背景", false);
         syncBackground = background.Sync;
-        body.Children.Add(background.View);
+        appearance.Children.Add(background.View);
         var components = BuildAppearance("组件卡片", true);
         syncCards = components.Sync;
-        body.Children.Add(components.View);
-        Ui.Gap(body, 8);
+        appearance.Children.Add(components.View);
 
-        body.Children.Add(Ui.Text("窗口", 17, true));
-        Ui.Gap(body);
+        var window = Ui.Stack();
+        window.Children.Add(Ui.Text("位置与显示", 16, true));
+        Ui.Gap(window);
         var general = Ui.Stack();
         snap = AddToggle(general, "贴边吸附", UpdateWindow);
         locked = AddToggle(general, "锁定位置", UpdateWindow);
         pinned = AddToggle(general, "始终置顶", UpdateWindow);
-        Ui.Gap(general);
-        general.Children.Add(BuildHotKey());
-        Ui.Gap(general);
-        general.Children.Add(BuildAutoHide());
-        Ui.Gap(general);
-        general.Children.Add(BuildAutoStart());
-        body.Children.Add(Ui.Box(general));
+        window.Children.Add(Ui.Box(general));
+        window.Children.Add(Ui.Box(BuildHotKey()));
+        window.Children.Add(Ui.Box(BuildAutoHide()));
+        window.Children.Add(Ui.Box(BuildAutoStart()));
 
-        body.Children.Add(Ui.Text("卡片", 17, true));
-        Ui.Gap(body);
+        var modules = Ui.Stack();
+        modules.Children.Add(Ui.Text("模块顺序与显示", 16, true));
+        Ui.Gap(modules);
         cardRows = Ui.Stack();
-        body.Children.Add(cardRows);
+        modules.Children.Add(cardRows);
+
         status = Ui.Note("");
-        body.Children.Add(status);
-        Content = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        DockPanel.SetDock(status, Dock.Bottom);
+        layout.Children.Add(status);
+        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        layout.Children.Add(scroll);
+        Button[] tabButtons = new Button[3];
+        FrameworkElement[] pages = [appearance, window, modules];
+        string[] titles = ["外观", "窗口", "模块"];
+        for (int i = 0; i < titles.Length; i++)
+        {
+            int page = i;
+            tabButtons[i] = Ui.Button(titles[i], () => ShowPage(page));
+            tabButtons[i].MinWidth = 79;
+        }
+        header.Children.Add(Ui.Buttons(tabButtons));
+        Ui.Gap(header, 16);
+        Content = layout;
+        ShowPage(0);
+
+        void ShowPage(int index)
+        {
+            scroll.Content = pages[index];
+            scroll.ScrollToTop();
+            status.Text = "";
+            for (int i = 0; i < tabButtons.Length; i++)
+                Ui.SetButtonTheme(tabButtons[i], i == index);
+        }
         SyncWindowOptions();
         RenderThemes();
         RenderCards();
@@ -147,6 +178,89 @@ internal sealed class SettingsWindow : Window
         syncBackground();
         syncCards();
         status.Text = "主题已重新加载。";
+    }
+
+    private FrameworkElement BuildTypeface()
+    {
+        const string systemDefault = "系统默认字体";
+        var body = Ui.Stack();
+        body.Children.Add(Ui.Text("面板字体", 16, true));
+        Ui.Gap(body);
+        string[] families = Fonts.SystemFontFamilies.Select(font => font.Source).Distinct()
+            .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase).Prepend(systemDefault).ToArray();
+        var font = new ComboBox { ItemsSource = families, MinHeight = 31 };
+        var size = new TextBox { Width = 58, MaxLength = 2, MinHeight = 30 };
+        var color = new TextBox { Width = 110, MaxLength = 7, MinHeight = 30 };
+        AutomationProperties.SetName(font, "面板字体系列");
+        AutomationProperties.SetName(size, "面板基础字号");
+        AutomationProperties.SetName(color, "面板文字颜色");
+        body.Children.Add(Ui.Split(Ui.Text("字体"), font));
+        Ui.Gap(body, 6);
+        body.Children.Add(Ui.Buttons(Ui.Text("字号"), size, Ui.Text("颜色"), color, Ui.Button("选颜色", PickColor)));
+        Ui.Gap(body, 8);
+        var preview = Ui.Note("桌面控制 · 18:42 · 今日备注");
+        preview.HorizontalAlignment = HorizontalAlignment.Left;
+        body.Children.Add(preview);
+        body.Children.Add(Ui.Buttons(Ui.Button("应用字体", Apply, true), Ui.Button("恢复默认", Reset)));
+        Sync();
+        size.TextChanged += (_, _) => UpdatePreview();
+        color.TextChanged += (_, _) => UpdatePreview();
+        font.SelectionChanged += (_, _) => UpdatePreview();
+        return Ui.Box(body);
+
+        void Sync()
+        {
+            var selected = store.Value.Typeface;
+            font.SelectedItem = selected.Family ?? systemDefault;
+            if (font.SelectedIndex < 0)
+                font.SelectedIndex = 0;
+            size.Text = selected.Size.ToString();
+            color.Text = selected.Color ?? "";
+            UpdatePreview();
+        }
+
+        void UpdatePreview()
+        {
+            preview.FontFamily = font.SelectedIndex > 0 ? new FontFamily((string)font.SelectedItem) : FontFamily;
+            if (int.TryParse(size.Text, out int value) && value is >= PanelTypeface.MinimumSize and <= PanelTypeface.MaximumSize)
+                preview.FontSize = value;
+            if (LayerAppearance.IsRgb(color.Text.Trim()))
+                preview.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color.Text.Trim()));
+            else
+                preview.SetResourceReference(TextBlock.ForegroundProperty, "Ink");
+        }
+
+        void PickColor()
+        {
+            using var picker = new Forms.ColorDialog
+            {
+                FullOpen = true,
+                Color = LayerAppearance.IsRgb(color.Text) ? System.Drawing.ColorTranslator.FromHtml(color.Text) : System.Drawing.Color.White,
+            };
+            if (picker.ShowDialog(new DialogOwner(new WindowInteropHelper(this).Handle)) == Forms.DialogResult.OK)
+                color.Text = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}";
+        }
+
+        void Apply()
+        {
+            string hex = color.Text.Trim();
+            if (!int.TryParse(size.Text, out int value) || value is < PanelTypeface.MinimumSize or > PanelTypeface.MaximumSize ||
+                (hex.Length > 0 && !LayerAppearance.IsRgb(hex)))
+            {
+                status.Text = "字号范围为 11–22。文字颜色可留空跟随主题，或使用 #RRGGBB。";
+                return;
+            }
+            panel.SetTypeface(new PanelTypeface(font.SelectedIndex > 0 ? (string)font.SelectedItem : null,
+                hex.Length == 0 ? null : hex, value));
+            status.Text = "已更新面板字体。";
+        }
+
+        void Reset()
+        {
+            panel.SetTypeface(new PanelTypeface(null, null));
+            Sync();
+            status.Text = "已恢复默认字体。";
+        }
     }
 
     private FrameworkElement BuildAutoHide()
@@ -380,6 +494,9 @@ internal sealed class SettingsWindow : Window
             var card = cards[index];
             var visible = Toggle(card.Title);
             visible.IsChecked = !store.Value.HiddenCards.Contains(card.Id);
+            visible.IsEnabled = card.Id != "clock";
+            if (!visible.IsEnabled)
+                visible.ToolTip = "时钟是默认模块";
             visible.Checked += (_, _) => panel.SetCardVisible(card.Id, true);
             visible.Unchecked += (_, _) => panel.SetCardVisible(card.Id, false);
             var up = Ui.IconButton("\uE70E", $"上移{card.Title}", () => Reorder(card.Id, -1));

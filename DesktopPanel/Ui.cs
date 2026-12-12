@@ -3,18 +3,41 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Data;
+using System.Globalization;
 
 namespace DesktopPanel;
 
 internal static class Ui
 {
+    internal static readonly DependencyProperty FontScaleProperty = DependencyProperty.RegisterAttached(
+        "FontScale", typeof(double), typeof(Ui), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.Inherits));
+
+    internal static void SetFontScale(DependencyObject target, double scale) => target.SetValue(FontScaleProperty, scale);
+
+    private sealed class FontScaleConverter : IValueConverter
+    {
+        public object Convert(object value, Type target, object parameter, CultureInfo culture) =>
+            (double)parameter * (value is double scale ? scale : 1.0);
+
+        public object ConvertBack(object value, Type target, object parameter, CultureInfo culture) =>
+            Binding.DoNothing;
+    }
+
+    private static readonly FontScaleConverter ScaleConverter = new();
+
     public static TextBlock Text(string value, double size = 13, bool bold = false, bool muted = false)
     {
         var text = new TextBlock
         {
-            Text = value, FontSize = size, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+            Text = value, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
+        text.SetBinding(TextBlock.FontSizeProperty, new Binding
+        {
+            RelativeSource = new RelativeSource(RelativeSourceMode.Self),
+            Path = new PropertyPath("(0)", FontScaleProperty), Converter = ScaleConverter, ConverterParameter = size,
+        });
         if (muted)
             text.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         return text;
@@ -23,6 +46,7 @@ internal static class Ui
     public static TextBlock Icon(string glyph, double size = 15)
     {
         var icon = Text(glyph, size);
+        icon.FontSize = size;
         icon.FontFamily = new FontFamily("Segoe MDL2 Assets");
         return icon;
     }
@@ -97,10 +121,14 @@ internal static class Ui
 
     public static void Gap(Panel parent, double height = 8) => parent.Children.Add(new Border { Height = height });
 
-    public static TextBlock Note(string value) => new()
+    public static TextBlock Note(string value)
     {
-        Text = value, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 7, 0, 3),
-    };
+        var note = Text(value, 12);
+        note.TextWrapping = TextWrapping.Wrap;
+        note.TextTrimming = TextTrimming.None;
+        note.Margin = new Thickness(0, 7, 0, 3);
+        return note;
+    }
 
     public static StackPanel NameAndDetail(string name, string detail)
     {

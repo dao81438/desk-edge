@@ -41,6 +41,16 @@ Equal(false, new PanelHotKey(HotKeyModifiers.Control, 0x10).IsValid, "modifier k
 Equal(new LayerAppearance("#ABCDEF", 1), new LayerAppearance("#abcdef", 1.5).Normalized(), "custom layer is normalized");
 Equal(new LayerAppearance(null, 0), new LayerAppearance("wrong", 0).Normalized(), "invalid color falls back without losing zero opacity");
 
+var month = ClockSchedule.MonthGrid(new DateOnly(2028, 2, 15)).ToArray();
+Equal(42, month.Length, "six calendar rows");
+Equal(DayOfWeek.Monday, month[0].DayOfWeek, "week starts on Monday");
+Equal(true, month.Contains(new DateOnly(2028, 2, 29)), "leap day is visible on the calendar");
+Equal(DateOnly.MaxValue, ClockSchedule.MonthGrid(new DateOnly(9999, 12, 1)).Last(), "the last month stays in range");
+var now = new DateTime(2026, 12, 12, 21, 30, 0);
+Equal(now.Date.AddHours(22), ClockSchedule.NextLocalTime(now, new TimeOnly(22, 0)), "future time fires today");
+Equal(now.Date.AddDays(1).AddHours(9), ClockSchedule.NextLocalTime(now, new TimeOnly(9, 0)), "past time fires tomorrow");
+Equal(new PanelTypeface(null, null, 13), new PanelTypeface(null, "invalid", 100).Normalized(), "invalid font appearance uses defaults");
+
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {
@@ -54,6 +64,10 @@ try
     store.Value.AutoHideSeconds = 75;
     Equal<LayerAppearance?>(null, store.Value.BackgroundAppearance, "legacy settings use the theme background");
     store.Value.Theme = "light";
+    store.Value.Typeface = new PanelTypeface("Segoe UI", "#AABBCC", 19);
+    store.Value.Alarm = new ClockAlarm(new DateTimeOffset(2026, 12, 12, 18, 20, 0, TimeSpan.Zero), "测试提醒");
+    store.Value.Memos.Add("带中文的备忘");
+    store.Value.CalendarNotes[new DateOnly(2026, 12, 12)] = "今日备注";
     store.Value.OpenHotKey = hotKey;
     store.Value.BackgroundAppearance = new LayerAppearance("#334455", 0.68);
     store.Value.CardAppearance = new LayerAppearance("#223344", 0);
@@ -62,10 +76,14 @@ try
     store.Value.Locked = true;
     store.Value.CardOrder = ["connections", "audio", "media"];
     store.Value.Player = "music.example";
-    store.Value.Shortcuts.Add(new Shortcut("Project", ShortcutKind.Website, "https://example.org/"));
+    store.Value.Shortcuts.Add(new Shortcut("Project", ShortcutKind.Website, "https://example.org/", @"C:\Apps\Browser\Browser.exe"));
     Equal(true, store.Save(), "write configuration");
     var loaded = new PreferencesStore(temp).Value;
     Equal("light", loaded.Theme, "theme round trip");
+    Equal(store.Value.Typeface, loaded.Typeface, "custom font round trip");
+    Equal(store.Value.Alarm, loaded.Alarm, "clock alarm round trip");
+    Equal("带中文的备忘", loaded.Memos.Single(), "memo round trip");
+    Equal("今日备注", loaded.CalendarNotes[new DateOnly(2026, 12, 12)], "dated note round trip");
     Equal(hotKey, loaded.OpenHotKey, "hotkey round trip");
     Equal(true, loaded.AutoHide, "auto-hide setting round trip");
     Equal(75, loaded.AutoHideSeconds, "auto-hide duration round trip");
@@ -85,6 +103,12 @@ try
     Equal("audio", repaired.CardOrder.Single(), "duplicate or null card ID recovery");
     Equal(true, repaired.HiddenCards.SetEquals(["device"]), "null visibility recovery");
     Equal(0, repaired.Shortcuts.Count, "null shortcut recovery");
+    File.WriteAllText(Path.Combine(temp, "settings.json"), """{"HiddenCards":["clock","device"],"Shortcuts":[{"Title":"Example","Kind":2,"Target":"https://example.org/"}],"Memos":null,"CalendarNotes":null,"Typeface":null}""");
+    var legacy = new PreferencesStore(temp).Value;
+    Equal(false, legacy.HiddenCards.Contains("clock"), "the default clock always remains available");
+    Equal<string?>(null, legacy.Shortcuts.Single().Browser, "older URLs continue to use the default browser");
+    Equal(new PanelTypeface(null, null), legacy.Typeface, "older settings use the default font");
+    Equal(0, legacy.Memos.Count + legacy.CalendarNotes.Count, "missing clock data defaults to empty");
 }
 finally
 {
@@ -126,7 +150,7 @@ if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("PANEL_TES
     }
     Equal(false, AutoStart.Read().Enabled, "autostart is off after removal");
 }
-Console.WriteLine("Panel checks passed: placement, hover, auto-hide settings, global shortcut settings, appearance, shortcuts, themes and Wi-Fi struct layouts.");
+Console.WriteLine("Panel checks passed: placement, hover, auto-hide settings, global shortcut settings, appearance, clock, calendar, browser shortcuts, themes and Wi-Fi struct layouts.");
 
 static ThemeDefinition ReadTheme(string name)
 {

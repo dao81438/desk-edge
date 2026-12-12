@@ -20,7 +20,7 @@ internal sealed record Placement(string Monitor = "", Edge Edge = Edge.Right, do
     };
 }
 
-internal sealed record Shortcut(string Title, ShortcutKind Kind, string Target)
+internal sealed record Shortcut(string Title, ShortcutKind Kind, string Target, string? Browser = null)
 {
     public static bool IsWebsite(string target) =>
         Uri.TryCreate(target, UriKind.Absolute, out var uri) &&
@@ -75,10 +75,48 @@ internal static class AutoHideDuration
     public static int Normalize(int seconds) => IsValid(seconds) ? seconds : DefaultSeconds;
 }
 
+internal sealed record PanelTypeface(string? Family, string? Color, int Size = 13)
+{
+    public const int MinimumSize = 11;
+    public const int MaximumSize = 22;
+
+    public PanelTypeface Normalized() => new(
+        Family is { Length: > 0 and <= 120 } ? Family.Trim() : null,
+        LayerAppearance.IsRgb(Color) ? Color!.ToUpperInvariant() : null,
+        Size is >= MinimumSize and <= MaximumSize ? Size : 13);
+}
+
+internal sealed record ClockAlarm(DateTimeOffset Due, string Label);
+
+internal static class ClockSchedule
+{
+    public static DateTime NextLocalTime(DateTime now, TimeOnly time)
+    {
+        DateTime next = now.Date + time.ToTimeSpan();
+        return next > now ? next : next.AddDays(1);
+    }
+
+    public static IEnumerable<DateOnly> MonthGrid(DateOnly month)
+    {
+        var first = new DateOnly(month.Year, month.Month, 1);
+        int weekday = ((int)first.DayOfWeek + 6) % 7;
+        for (int i = 0; i < 42; i++)
+        {
+            int day = first.DayNumber + i - weekday;
+            if (day >= DateOnly.MinValue.DayNumber && day <= DateOnly.MaxValue.DayNumber)
+                yield return DateOnly.FromDayNumber(day);
+        }
+    }
+}
+
 internal sealed class Preferences
 {
     public string Theme { get; set; } = "dark";
     public PanelHotKey? OpenHotKey { get; set; }
+    public PanelTypeface Typeface { get; set; } = new(null, null);
+    public ClockAlarm? Alarm { get; set; }
+    public List<string> Memos { get; set; } = new();
+    public Dictionary<DateOnly, string> CalendarNotes { get; set; } = new();
     public LayerAppearance? BackgroundAppearance { get; set; }
     public LayerAppearance? CardAppearance { get; set; }
     public Placement Placement { get; set; } = new();
@@ -117,12 +155,18 @@ internal sealed class PreferencesStore
             Value.OpenHotKey = null;
         Value.BackgroundAppearance = Value.BackgroundAppearance?.Normalized();
         Value.CardAppearance = Value.CardAppearance?.Normalized();
+        Value.Typeface = (Value.Typeface ?? new(null, null)).Normalized();
+        Value.Memos = (Value.Memos ?? []).Where(text => !string.IsNullOrWhiteSpace(text)).ToList();
+        Value.CalendarNotes = (Value.CalendarNotes ?? []).Where(note => !string.IsNullOrWhiteSpace(note.Value)).ToDictionary();
+        if (Value.Alarm is { } alarm && string.IsNullOrWhiteSpace(alarm.Label))
+            Value.Alarm = alarm with { Label = "定时提醒" };
         Value.AutoHideSeconds = AutoHideDuration.Normalize(Value.AutoHideSeconds);
         Value.Placement = (Value.Placement ?? new()).Normalized();
         if (Value.Collapsed && Value.Placement.Edge == Edge.Floating)
             Value.Placement = Value.Placement with { Edge = Edge.Right };
         Value.CardOrder = (Value.CardOrder ?? new()).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
         Value.HiddenCards ??= new(StringComparer.Ordinal) { "device" };
+        Value.HiddenCards.Remove("clock");
         Value.Shortcuts = (Value.Shortcuts ?? new()).Where(item => item is not null &&
             !string.IsNullOrWhiteSpace(item.Title) && !string.IsNullOrWhiteSpace(item.Target) && Enum.IsDefined(item.Kind)).ToList();
     }

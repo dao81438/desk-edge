@@ -39,7 +39,8 @@ internal sealed class PanelWindow : Window
     private bool dragging;
     private bool placementQueued;
     private bool closing;
-    private string? activeCard;
+    private string activeCard = "clock";
+    private bool detailed;
     private TextBlock? message;
 
     private Preferences Options => store.Value;
@@ -60,6 +61,7 @@ internal sealed class PanelWindow : Window
         WindowStartupLocation = WindowStartupLocation.Manual;
         Topmost = Options.Pinned;
 
+        Register(new ClockCard(store, this, NotifyClock, Save));
         Register(new MediaCard(store, () => OpenCard("media")));
         Register(new AudioCard(() => OpenCard("audio")));
         Register(new ShortcutCard(store, () => OpenCard("shortcuts"), Render, Save));
@@ -99,6 +101,7 @@ internal sealed class PanelWindow : Window
             QueuePlacement();
             RestartRefresh();
             RestartAutoHide();
+            ((ClockCard)cards["clock"]).ArmAlarm();
         };
         dragTimer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher) { Interval = TimeSpan.FromMilliseconds(16) };
         dragTimer.Tick += (_, _) =>
@@ -124,8 +127,11 @@ internal sealed class PanelWindow : Window
         AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => RestartAutoHide()), true);
         AddHandler(Mouse.GotMouseCaptureEvent, new MouseEventHandler((_, _) => RestartAutoHide()), true);
         AddHandler(Mouse.LostMouseCaptureEvent, new MouseEventHandler((_, _) => RestartAutoHide()), true);
+        ApplyTypeface();
         Render();
     }
+
+    private void NotifyClock(string title, string text) => tray.ShowBalloonTip(6000, title, text, Forms.ToolTipIcon.Info);
 
     internal IEnumerable<IPanelCard> OrderedCards => Options.CardOrder.Where(cards.ContainsKey).Select(id => cards[id])
         .Concat(cards.Values.Where(card => !Options.CardOrder.Contains(card.Id)));
@@ -160,32 +166,16 @@ internal sealed class PanelWindow : Window
         message = Ui.Note("");
         message.Visibility = Visibility.Collapsed;
         footer.Children.Add(message);
-        if (activeCard is null)
-        {
-            var preferences = Ui.Button("面板设置", OpenSettings);
-            preferences.HorizontalAlignment = HorizontalAlignment.Left;
-            footer.Children.Add(preferences);
-        }
+        footer.Children.Add(BuildFooter());
         DockPanel.SetDock(footer, Dock.Bottom);
         container.Children.Add(footer);
 
-        var stack = Ui.Stack();
-        stack.Margin = new Thickness(0, 0, 3, 0);
         var scroll = new ScrollViewer
         {
-            Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Content = cards[activeCard].Build(detailed), VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false,
         };
         container.Children.Add(scroll);
-        if (activeCard is { } id && cards.TryGetValue(id, out var card))
-            stack.Children.Add(card.Build(true));
-        else
-        {
-            foreach (var shown in OrderedCards.Where(item => !Options.HiddenCards.Contains(item.Id)))
-                stack.Children.Add(shown.Build(false));
-            if (stack.Children.Count == 0)
-                stack.Children.Add(Ui.Note("可以在面板设置中启用卡片。"));
-        }
 
         Content = root;
         QueuePlacement();
@@ -194,37 +184,74 @@ internal sealed class PanelWindow : Window
 
     private FrameworkElement BuildHeader()
     {
-        UIElement heading;
-        if (activeCard is { } id)
-        {
-            var back = Ui.IconButton("\uE72B", "返回", () => { activeCard = null; Render(); });
-            heading = Ui.Buttons(back, Ui.Text(cards[id].Title, 18, true));
-        }
-        else
-        {
-            var grip = Ui.Icon("\uE759", 13);
-            var label = Ui.Text("桌面控制", 19, true);
-            heading = Ui.Buttons(grip, label);
-        }
-
+        var grip = Ui.Icon("\uE759", 15);
+        grip.HorizontalAlignment = HorizontalAlignment.Center;
         var handle = new Border
         {
-            Child = heading, Background = Brushes.Transparent, Cursor = Options.Locked ? Cursors.Arrow : Cursors.SizeAll,
-            Padding = new Thickness(2, 0, 0, 0),
+            Child = grip, Width = 24, Background = Brushes.Transparent,
+            Cursor = Options.Locked ? Cursors.Arrow : Cursors.SizeAll, ToolTip = "拖动面板",
         };
         dragHandle = handle;
-        // Only the grip/title background starts a drag. The back button remains clickable.
         handle.MouseLeftButtonDown += BeginMove;
         handle.MouseLeftButtonUp += EndMove;
 
-        var pin = Ui.IconButton("\uE718", Options.Pinned ? "取消始终置顶" : "始终置顶",
-            () => UpdateWindow(Options.Snap, Options.Locked, !Options.Pinned), Options.Pinned);
-        var locked = Ui.IconButton(Options.Locked ? "\uE72E" : "\uE785", Options.Locked ? "解锁位置" : "锁定位置",
-            () => UpdateWindow(Options.Snap, !Options.Locked, Options.Pinned), Options.Locked);
-        var reduce = Ui.IconButton("\uE76C", "收起到屏幕边缘", Collapse);
-        var row = Ui.Split(handle, Ui.Buttons(pin, locked, reduce));
-        row.Margin = new Thickness(0, 1, 0, 12);
-        return row;
+        var tabs = Ui.Buttons(handle);
+        foreach (var card in OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)))
+        {
+            var glyph = card.Id switch
+            {
+                "clock" => "\uE917", "media" => "\uE8D6", "audio" => "\uE767", "shortcuts" => "\uE756",
+                "connections" => "\uE701", _ => "\uE950",
+            };
+            var button = Ui.IconButton(glyph, card.Title, () => SelectModule(card.Id), activeCard == card.Id);
+            button.Margin = new Thickness(5, 0, 0, 0);
+            tabs.Children.Add(button);
+        }
+        tabs.Margin = new Thickness(0, 1, 0, 12);
+        return tabs;
+    }
+
+    private FrameworkElement BuildFooter()
+    {
+        var actions = Ui.Buttons(
+            Ui.IconButton("\uE718", Options.Pinned ? "取消始终置顶" : "始终置顶",
+                () => UpdateWindow(Options.Snap, Options.Locked, !Options.Pinned), Options.Pinned),
+            Ui.IconButton(Options.Locked ? "\uE72E" : "\uE785", Options.Locked ? "解锁位置" : "锁定位置",
+                () => UpdateWindow(Options.Snap, !Options.Locked, Options.Pinned), Options.Locked),
+            Ui.IconButton("\uE76C", "收起到屏幕边缘", Collapse));
+        var settingsButton = Ui.IconButton("\uE713", "面板设置", OpenSettings);
+        settingsButton.HorizontalAlignment = HorizontalAlignment.Left;
+        return Ui.Split(detailed
+            ? Ui.Buttons(settingsButton, Ui.IconButton("\uE72B", "返回模块概览", () => SelectModule(activeCard)))
+            : settingsButton, actions);
+    }
+
+    private void ApplyTypeface()
+    {
+        var text = Options.Typeface;
+        FontFamily = new FontFamily(text.Family is { Length: > 0 } family &&
+            Fonts.SystemFontFamilies.Any(item => item.Source == family)
+            ? $"{family}, Microsoft YaHei UI, Segoe UI" : "Microsoft YaHei UI, Segoe UI");
+        Ui.SetFontScale(this, text.Size / 13.0);
+        if (text.Color is { } color)
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+            brush.Freeze();
+            Resources["Ink"] = brush;
+            Resources["Muted"] = brush;
+        }
+        else
+        {
+            Resources.Remove("Ink");
+            Resources.Remove("Muted");
+        }
+    }
+
+    internal void SetTypeface(PanelTypeface typeface)
+    {
+        Options.Typeface = typeface.Normalized();
+        ApplyTypeface();
+        Save();
     }
 
     private Border Shell()
@@ -366,12 +393,17 @@ internal sealed class PanelWindow : Window
 
     internal void SetCardVisible(string id, bool visible)
     {
+        if (id == "clock")
+            return;
         if (visible)
             Options.HiddenCards.Remove(id);
         else
             Options.HiddenCards.Add(id);
         if (!visible && activeCard == id)
-            activeCard = null;
+        {
+            activeCard = "clock";
+            detailed = false;
+        }
         Render();
         Save();
     }
@@ -392,6 +424,16 @@ internal sealed class PanelWindow : Window
     private void OpenCard(string id)
     {
         activeCard = id;
+        detailed = true;
+        Render();
+    }
+
+    private void SelectModule(string id)
+    {
+        if (activeCard == id && !detailed)
+            return;
+        activeCard = id;
+        detailed = false;
         Render();
     }
 
@@ -418,7 +460,6 @@ internal sealed class PanelWindow : Window
         if (Options.Placement.Edge == Edge.Floating && NativeWindow.FindScreen(Options.Placement.Monitor) is { } screen)
             Options.Placement = Positioning.Capture(screen, NativeWindow.Bounds(hwnd), snap: true, force: true);
         Options.Collapsed = true;
-        activeCard = null;
         Render();
         Save();
     }
@@ -570,7 +611,7 @@ internal sealed class PanelWindow : Window
     }
 
     private bool ShouldRefresh(IPanelCard card) =>
-        !Options.Collapsed && (activeCard is null ? !Options.HiddenCards.Contains(card.Id) : activeCard == card.Id);
+        !Options.Collapsed && activeCard == card.Id;
 
     private void RestartRefresh()
     {
@@ -597,7 +638,6 @@ internal sealed class PanelWindow : Window
         {
             if (!ShouldRefresh(card))
                 continue;
-            bool detailed = activeCard == card.Id;
             int interval = card.RefreshIntervalMilliseconds(detailed);
             if (interval <= 0)
                 continue;
