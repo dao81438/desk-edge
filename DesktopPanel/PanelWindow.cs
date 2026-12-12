@@ -88,7 +88,10 @@ internal sealed class PanelWindow : Window
             if (Options.OpenHotKey is { } hotKey)
                 TryRegisterHotKey(hotKey);
             QueuePlacement();
+            _ = Dispatcher.InvokeAsync(RestartAutoHide, DispatcherPriority.ContextIdle);
         };
+        ContentRendered += (_, _) => RestartAutoHide();
+        IsVisibleChanged += (_, _) => _ = Dispatcher.InvokeAsync(RestartAutoHide, DispatcherPriority.ContextIdle);
         SizeChanged += (_, _) => QueuePlacement();
         DpiChanged += (_, _) => QueuePlacement();
         Loaded += (_, _) =>
@@ -554,7 +557,7 @@ internal sealed class PanelWindow : Window
     }
 
     private bool CanAutoHide() =>
-        Options.AutoHide && !Options.Collapsed && !closing && IsLoaded && IsVisible &&
+        Options.AutoHide && !Options.Collapsed && !closing && IsVisible &&
         settings is null && !dragging && !IsMouseCaptureWithin && hwnd != 0 && NativeWindow.IsWindowEnabled(hwnd);
 
     private void RestartAutoHide()
