@@ -136,7 +136,9 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         };
         var browser = new ComboBox
         {
-            ItemsSource = browserOptions, DisplayMemberPath = nameof(BrowserChoice.Name), MinHeight = 30,
+            ItemsSource = browserOptions,
+            ItemTemplate = (DataTemplate)Application.Current.FindResource("BrowserOptionTemplate"),
+            MinHeight = 30,
         };
         System.Windows.Automation.AutomationProperties.SetName(browser, "网址浏览器");
         bool browsersLoaded = false;
