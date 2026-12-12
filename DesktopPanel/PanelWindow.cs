@@ -1,0 +1,463 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Forms = System.Windows.Forms;
+
+namespace DesktopPanel;
+
+internal sealed class PanelWindow : Window
+{
+    private readonly PreferencesStore store;
+    private readonly ThemeCatalog themes;
+    private readonly Dictionary<string, IPanelCard> cards = new(StringComparer.Ordinal);
+    private readonly DispatcherTimer timer;
+    private readonly DispatcherTimer dragTimer;
+    private readonly Forms.NotifyIcon tray;
+    private SettingsWindow? settings;
+    private FrameworkElement? dragHandle;
+    private NativeWindow.Point dragStart;
+    private NativeWindow.Rect dragFrame;
+    private nint hwnd;
+    private bool dragging;
+    private bool placementQueued;
+    private bool closing;
+    private string? activeCard;
+    private TextBlock? message;
+
+    private Preferences Options => store.Value;
+
+    public PanelWindow(PreferencesStore store, ThemeCatalog themes)
+    {
+        this.store = store;
+        this.themes = themes;
+        Title = "桌面控制";
+        FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI");
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        ShowInTaskbar = false;
+        ShowActivated = false;
+        SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Topmost = Options.Pinned;
+
+        Register(new MediaCard(store, () => OpenCard("media")));
+        Register(new AudioCard(() => OpenCard("audio")));
+        Register(new ShortcutCard(store, () => OpenCard("shortcuts"), Render, Save));
+        Register(new ConnectionCard(() => OpenCard("connections")));
+        Register(new DeviceCard(() => OpenCard("device")));
+
+        var menu = new Forms.ContextMenuStrip();
+        menu.Items.Add("展开桌面控制", null, (_, _) => Dispatcher.InvokeAsync(ShowPanel));
+        menu.Items.Add("面板设置", null, (_, _) => Dispatcher.InvokeAsync(OpenSettings));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("退出", null, (_, _) => Dispatcher.InvokeAsync(Exit));
+        tray = new Forms.NotifyIcon
+        {
+            Text = "桌面控制", Icon = System.Drawing.SystemIcons.Application, ContextMenuStrip = menu, Visible = true,
+        };
+        tray.DoubleClick += (_, _) => Dispatcher.InvokeAsync(ShowPanel);
+
+        SourceInitialized += (_, _) =>
+        {
+            hwnd = new WindowInteropHelper(this).Handle;
+            NativeWindow.Configure(hwnd, true);
+            HwndSource.FromHwnd(hwnd).AddHook(WindowProc);
+            QueuePlacement();
+        };
+        SizeChanged += (_, _) => QueuePlacement();
+        DpiChanged += (_, _) => QueuePlacement();
+        Loaded += (_, _) =>
+        {
+            QueuePlacement();
+            _ = RefreshAsync();
+        };
+        dragTimer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher) { Interval = TimeSpan.FromMilliseconds(16) };
+        dragTimer.Tick += (_, _) =>
+        {
+            UpdateDrag();
+            if (!NativeWindow.LeftButtonDown())
+                CompleteMove();
+        };
+        timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background,
+            (_, _) => _ = RefreshAsync(), Dispatcher);
+        Render();
+    }
+
+    internal IEnumerable<IPanelCard> OrderedCards => Options.CardOrder.Where(cards.ContainsKey).Select(id => cards[id])
+        .Concat(cards.Values.Where(card => !Options.CardOrder.Contains(card.Id)));
+
+    private void Register(IPanelCard card) => cards.Add(card.Id, card);
+
+    private void Render()
+    {
+        message = null;
+        dragHandle = null;
+        if (Options.Collapsed)
+        {
+            RenderHandle();
+            ((DeviceCard)cards["device"]).Pause();
+            QueuePlacement();
+            return;
+        }
+
+        Width = 352;
+        var root = Shell();
+        var container = new DockPanel { LastChildFill = true };
+        root.Child = container;
+        var header = BuildHeader();
+        DockPanel.SetDock(header, Dock.Top);
+        container.Children.Add(header);
+
+        var footer = Ui.Stack(4);
+        message = Ui.Note("");
+        message.Visibility = Visibility.Collapsed;
+        footer.Children.Add(message);
+        if (activeCard is null)
+        {
+            var alignment = Options.Placement.Edge == Edge.Floating ? "浮动" : "贴边";
+            var badge = Ui.Text(alignment + (Options.Locked ? " · 已锁定" : ""), 11, muted: true);
+            footer.Children.Add(Ui.Split(Ui.Button("面板设置", OpenSettings), badge));
+        }
+        DockPanel.SetDock(footer, Dock.Bottom);
+        container.Children.Add(footer);
+
+        var stack = Ui.Stack();
+        stack.Margin = new Thickness(0, 0, 3, 0);
+        var scroll = new ScrollViewer
+        {
+            Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false,
+        };
+        container.Children.Add(scroll);
+        if (activeCard is { } id && cards.TryGetValue(id, out var card))
+            stack.Children.Add(card.Build(true));
+        else
+        {
+            foreach (var shown in OrderedCards.Where(item => !Options.HiddenCards.Contains(item.Id)))
+                stack.Children.Add(shown.Build(false));
+            if (stack.Children.Count == 0)
+                stack.Children.Add(Ui.Note("可以在面板设置中启用卡片。"));
+        }
+
+        Content = root;
+        if (!ShouldRefresh(cards["device"]))
+            ((DeviceCard)cards["device"]).Pause();
+        QueuePlacement();
+        if (IsLoaded)
+            _ = RefreshAsync();
+    }
+
+    private FrameworkElement BuildHeader()
+    {
+        UIElement heading;
+        if (activeCard is { } id)
+        {
+            var back = Ui.IconButton("\uE72B", "返回", () => { activeCard = null; Render(); });
+            heading = Ui.Buttons(back, Ui.Text(cards[id].Title, 18, true));
+        }
+        else
+        {
+            var grip = Ui.Icon("\uE759", 13);
+            var label = Ui.Text("桌面控制", 19, true);
+            heading = Ui.Buttons(grip, label);
+        }
+
+        var handle = new Border
+        {
+            Child = heading, Background = Brushes.Transparent, Cursor = Options.Locked ? Cursors.Arrow : Cursors.SizeAll,
+            Padding = new Thickness(2, 0, 0, 0),
+        };
+        dragHandle = handle;
+        // Only the grip/title background starts a drag. The back button remains clickable.
+        handle.MouseLeftButtonDown += BeginMove;
+        handle.MouseLeftButtonUp += EndMove;
+
+        var pin = Ui.IconButton("\uE718", Options.Pinned ? "取消始终置顶" : "始终置顶",
+            () => UpdateWindow(Options.Snap, Options.Locked, !Options.Pinned), Options.Pinned);
+        var locked = Ui.IconButton(Options.Locked ? "\uE72E" : "\uE785", Options.Locked ? "解锁位置" : "锁定位置",
+            () => UpdateWindow(Options.Snap, !Options.Locked, Options.Pinned), Options.Locked);
+        var reduce = Ui.IconButton("\uE76C", "收起到屏幕边缘", Collapse);
+        var row = Ui.Split(handle, Ui.Buttons(pin, locked, reduce));
+        row.Margin = new Thickness(0, 1, 0, 12);
+        return row;
+    }
+
+    private Border Shell()
+    {
+        var border = new Border { Padding = new Thickness(12), BorderThickness = new Thickness(1) };
+        border.SetResourceReference(Border.BackgroundProperty, "Surface");
+        border.SetResourceReference(Border.BorderBrushProperty, "Border");
+        border.SetResourceReference(Border.CornerRadiusProperty, "Radius");
+        // Even when Windows refuses to activate the HWND, WPF controls try to set keyboard focus on clicks.
+        AddNonFocusableStyle<Button>(border);
+        AddNonFocusableStyle<Slider>(border);
+        return border;
+    }
+
+    private static void AddNonFocusableStyle<T>(FrameworkElement root) where T : Control
+    {
+        var style = new Style(typeof(T), (Style)Application.Current.FindResource(typeof(T)));
+        style.Setters.Add(new Setter(FocusableProperty, false));
+        root.Resources[typeof(T)] = style;
+    }
+
+    private void RenderHandle()
+    {
+        var edge = Options.Placement.Edge;
+        bool vertical = edge is Edge.Left or Edge.Right or Edge.Floating;
+        Width = vertical ? 40 : 94;
+        var button = Ui.IconButton(edge switch
+        {
+            Edge.Left => "\uE76C",
+            Edge.Top => "\uE70D",
+            Edge.Bottom => "\uE70E",
+            _ => "\uE76B",
+        }, "展开桌面控制", Expand);
+        button.Width = vertical ? 34 : 88;
+        button.Height = vertical ? 76 : 33;
+        if (Options.Locked)
+            button.ToolTip = "展开桌面控制 · 位置已锁定";
+        var shell = Shell();
+        shell.Padding = new Thickness(2);
+        shell.Child = button;
+        Content = shell;
+    }
+
+    internal void Save()
+    {
+        if (!store.Save() && message is not null)
+        {
+            message.Text = "无法保存设置。当前更改仍可使用。";
+            message.Visibility = Visibility.Visible;
+        }
+    }
+
+    internal void UpdateWindow(bool snap, bool locked, bool pinned)
+    {
+        Options.Snap = snap;
+        Options.Locked = locked;
+        Options.Pinned = pinned;
+        Topmost = pinned;
+        Render();
+        Save();
+        settings?.SyncWindowOptions();
+    }
+
+    internal void SelectTheme(string id)
+    {
+        Options.Theme = id;
+        themes.Apply(id);
+        Save();
+    }
+
+    internal void SetCardVisible(string id, bool visible)
+    {
+        if (visible)
+            Options.HiddenCards.Remove(id);
+        else
+            Options.HiddenCards.Add(id);
+        if (!visible && activeCard == id)
+            activeCard = null;
+        Render();
+        Save();
+    }
+
+    internal void MoveCard(string id, int direction)
+    {
+        var order = OrderedCards.Select(card => card.Id).ToList();
+        int source = order.IndexOf(id);
+        int target = source + direction;
+        if (source < 0 || target < 0 || target >= order.Count)
+            return;
+        (order[source], order[target]) = (order[target], order[source]);
+        Options.CardOrder = order;
+        Render();
+        Save();
+    }
+
+    private void OpenCard(string id)
+    {
+        activeCard = id;
+        Render();
+    }
+
+    private void OpenSettings()
+    {
+        if (settings is not null)
+        {
+            settings.Activate();
+            return;
+        }
+        settings = new SettingsWindow(this, store, themes);
+        settings.Closed += (_, _) => settings = null;
+        settings.Show();
+        settings.Activate();
+    }
+
+    private void Collapse()
+    {
+        if (Options.Placement.Edge == Edge.Floating && NativeWindow.FindScreen(Options.Placement.Monitor) is { } screen)
+            Options.Placement = Positioning.Capture(screen, NativeWindow.Bounds(hwnd), snap: true, force: true);
+        Options.Collapsed = true;
+        activeCard = null;
+        Render();
+        Save();
+    }
+
+    private void Expand()
+    {
+        Options.Collapsed = false;
+        Render();
+        Save();
+    }
+
+    private void ShowPanel()
+    {
+        if (Options.Collapsed)
+            Expand();
+        NativeWindow.Raise(hwnd, Options.Pinned);
+    }
+
+    private nint WindowProc(nint window, int messageId, nint wParam, nint lParam, ref bool handled)
+    {
+        if (messageId == NativeWindow.MouseActivate)
+        {
+            handled = true;
+            return NativeWindow.NoActivate;
+        }
+        if (messageId is NativeWindow.DisplayChange or NativeWindow.SettingChange)
+            QueuePlacement();
+        return 0;
+    }
+
+    private void QueuePlacement()
+    {
+        if (placementQueued || dragging || hwnd == 0 || closing)
+            return;
+        placementQueued = true;
+        _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            placementQueued = false;
+            ApplyPlacement();
+        }));
+    }
+
+    private void ApplyPlacement()
+    {
+        if (closing || dragging || NativeWindow.FindScreen(Options.Placement.Monitor) is not { } screen)
+            return;
+        if (Options.Placement.Monitor != screen.Device)
+        {
+            Options.Placement = Options.Placement with { Monitor = screen.Device };
+            Save();
+        }
+
+        double limit = Math.Max(100, screen.Work.Height / screen.Scale);
+        if (MaxHeight != limit)
+            MaxHeight = limit;
+        double widthLimit = Math.Max(100, screen.Work.Width / screen.Scale);
+        if (MaxWidth != widthLimit)
+            MaxWidth = widthLimit;
+        if (ActualWidth <= 0 || ActualHeight <= 0)
+            return;
+
+        int width = (int)Math.Ceiling(ActualWidth * screen.Scale);
+        int height = (int)Math.Ceiling(ActualHeight * screen.Scale);
+        var (left, top) = Positioning.Locate(Options.Placement, screen.Work, width, height);
+        var frame = NativeWindow.Bounds(hwnd);
+        if (left != frame.Left || top != frame.Top)
+            NativeWindow.Move(hwnd, left, top);
+    }
+
+    private void BeginMove(object sender, MouseButtonEventArgs e)
+    {
+        if (Options.Locked || Options.Collapsed || dragHandle is null || e.ChangedButton != MouseButton.Left)
+            return;
+        dragStart = NativeWindow.Cursor();
+        dragFrame = NativeWindow.Bounds(hwnd);
+        dragging = true;
+        // A nonactivating background window cannot rely on mouse capture outside its bounds.
+        dragHandle.CaptureMouse();
+        dragTimer.Start();
+        e.Handled = true;
+    }
+
+    private void UpdateDrag()
+    {
+        if (!dragging)
+            return;
+        var cursor = NativeWindow.Cursor();
+        NativeWindow.Move(hwnd, dragFrame.Left + cursor.X - dragStart.X, dragFrame.Top + cursor.Y - dragStart.Y);
+    }
+
+    private void EndMove(object sender, MouseButtonEventArgs e)
+    {
+        if (!dragging)
+            return;
+        UpdateDrag();
+        CompleteMove();
+        e.Handled = true;
+    }
+
+    private void CompleteMove()
+    {
+        dragging = false;
+        dragTimer.Stop();
+        dragHandle?.ReleaseMouseCapture();
+        var frame = NativeWindow.Bounds(hwnd);
+        if (frame.Left == dragFrame.Left && frame.Top == dragFrame.Top)
+            return;
+        if (NativeWindow.ScreenAt(NativeWindow.Cursor()) is { } screen)
+        {
+            Options.Placement = Positioning.Capture(screen, frame, Options.Snap, force: false);
+            Render();
+            Save();
+        }
+    }
+
+    private bool ShouldRefresh(IPanelCard card) =>
+        !Options.Collapsed && (activeCard is null ? !Options.HiddenCards.Contains(card.Id) : activeCard == card.Id);
+
+    private Task RefreshAsync()
+    {
+        if (closing || !IsVisible)
+            return Task.CompletedTask;
+        var id = activeCard;
+        return Task.WhenAll(cards.Values.Where(ShouldRefresh).Select(card => card.RefreshAsync(id == card.Id)));
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!closing)
+        {
+            e.Cancel = true;
+            if (!Options.Collapsed)
+                Collapse();
+        }
+        base.OnClosing(e);
+    }
+
+    private void Exit()
+    {
+        closing = true;
+        timer.Stop();
+        dragTimer.Stop();
+        tray.Visible = false;
+        tray.ContextMenuStrip?.Dispose();
+        tray.Dispose();
+        foreach (var card in cards.Values)
+            card.Dispose();
+        Save();
+        Application.Current.Shutdown();
+    }
+}

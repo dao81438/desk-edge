@@ -1,0 +1,508 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1712" viewBox="0 0 1440 1712" role="img" aria-labelledby="title desc">
+<title id="title">Windows 桌面控制面板界面预览</title><desc id="desc">九个静态界面。包括黑色和白色半透明主题、贴边收起、媒体控制、系统音量与应用混音、连接管理、快捷启动、设备状态和面板设置。</desc>
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#d5e5d8"/><stop offset=".47" stop-color="#8bab9d"/><stop offset="1" stop-color="#456e64"/></linearGradient>
+<linearGradient id="ridge" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#a1c3b6"/><stop offset="1" stop-color="#366b61"/></linearGradient>
+<linearGradient id="crest" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#183d35"/><stop offset=".65" stop-color="#598f7d"/><stop offset="1" stop-color="#abc9ac"/></linearGradient>
+<linearGradient id="album" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8dcce"/><stop offset="1" stop-color="#6b9d9b"/></linearGradient>
+</defs>
+<g font-family="'Microsoft YaHei UI','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei','PingFang SC',sans-serif">
+<rect x="0" y="0" width="1440" height="1712" rx="0" fill="#f4f7f3"/>
+<text x="48" y="73" fill="#142720" font-size="42" font-weight="750" text-anchor="start">Windows 桌面控制面板</text>
+<path d="M48 98H1392" stroke="#45675a" stroke-opacity="0.25"/>
+<text x="48" y="129" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">黑色半透明 · 默认</text>
+<clipPath id="clip-48-145"><rect x="48" y="145" width="432" height="589" rx="21"/></clipPath>
+<g clip-path="url(#clip-48-145)">
+<svg x="48" y="145" width="432" height="589" viewBox="0 0 424 610" preserveAspectRatio="none" overflow="hidden">
+<rect x="0" y="0" width="424" height="610" rx="0" fill="url(#wall)"/>
+<path d="M-150 184C-4 302 136 320 266 223S425 98 530 134v488H-150Z" fill="url(#ridge)"/>
+<path d="M-100 774C-8 413 245 482 373 278c47-74 134-81 202-55v430Z" fill="url(#crest)"/>
+<path d="M-80 774C-18 471 302 544 484 337" fill="none" stroke="#c3daca" stroke-opacity=".42" stroke-width="2"/>
+<path d="M-80 785C-18 489 315 553 484 358" fill="none" stroke="#c3daca" stroke-opacity=".20" stroke-width="1"/>
+</svg>
+</g>
+<rect x="48" y="145" width="432" height="589" rx="21" fill="none" stroke="#254638" stroke-opacity=".17"/>
+<text x="504" y="129" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">白色半透明</text>
+<clipPath id="clip-504-145"><rect x="504" y="145" width="432" height="589" rx="21"/></clipPath>
+<g clip-path="url(#clip-504-145)">
+<svg x="504" y="145" width="432" height="589" viewBox="0 0 424 610" preserveAspectRatio="none" overflow="hidden">
+<rect x="0" y="0" width="424" height="610" rx="0" fill="url(#wall)"/>
+<path d="M-150 184C-4 302 136 320 266 223S425 98 530 134v488H-150Z" fill="url(#ridge)"/>
+<path d="M-100 774C-8 413 245 482 373 278c47-74 134-81 202-55v430Z" fill="url(#crest)"/>
+<path d="M-80 774C-18 471 302 544 484 337" fill="none" stroke="#c3daca" stroke-opacity=".42" stroke-width="2"/>
+<path d="M-80 785C-18 489 315 553 484 358" fill="none" stroke="#c3daca" stroke-opacity=".20" stroke-width="1"/>
+</svg>
+</g>
+<rect x="504" y="145" width="432" height="589" rx="21" fill="none" stroke="#254638" stroke-opacity=".17"/>
+<text x="960" y="129" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">贴边收起</text>
+<clipPath id="clip-960-145"><rect x="960" y="145" width="432" height="589" rx="21"/></clipPath>
+<g clip-path="url(#clip-960-145)">
+<svg x="960" y="145" width="432" height="589" viewBox="0 0 424 610" preserveAspectRatio="none" overflow="hidden">
+<rect x="0" y="0" width="424" height="610" rx="0" fill="url(#wall)"/>
+<path d="M-150 184C-4 302 136 320 266 223S425 98 530 134v488H-150Z" fill="url(#ridge)"/>
+<path d="M-100 774C-8 413 245 482 373 278c47-74 134-81 202-55v430Z" fill="url(#crest)"/>
+<path d="M-80 774C-18 471 302 544 484 337" fill="none" stroke="#c3daca" stroke-opacity=".42" stroke-width="2"/>
+<path d="M-80 785C-18 489 315 553 484 358" fill="none" stroke="#c3daca" stroke-opacity=".20" stroke-width="1"/>
+</svg>
+</g>
+<rect x="960" y="145" width="432" height="589" rx="21" fill="none" stroke="#254638" stroke-opacity=".17"/>
+<rect x="107" y="182" width="340" height="532" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="106" y="173" width="340" height="532" rx="24" fill="#101715" fill-opacity=".91" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(120 193) scale(0.6666666666666666)">
+<path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="144" y="209" fill="#f1f7f3" font-size="19" font-weight="700" text-anchor="start">桌面控制</text>
+<rect x="303" y="188" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(312.0 197.0) scale(0.6666666666666666)">
+<path d="m15 3 6 6-3 1-4 4v4l-3 1-6-6 1-3h4l4-4 1-3ZM8 16l-5 5" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="343" y="188" width="34" height="34" rx="10" fill="#b9efcc"/>
+<g transform="translate(352.0 197.0) scale(0.6666666666666666)">
+<path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3" fill="none" stroke="#153629" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="383" y="188" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(392.0 197.0) scale(0.6666666666666666)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="118" y="235" width="316" height="166" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(132 246) scale(0.75)">
+<path d="M9 18V5l12-2v13M9 18c0 1.7-1.8 3-4 3s-3-1-3-2.4C2 17 3.8 16 6 16c1.7 0 3 .8 3 2Zm12-2c0 1.7-1.8 3-4 3s-3-1-3-2.4c0-1.6 1.8-2.6 4-2.6 1.7 0 3 .8 3 2Z" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="159" y="261" fill="#f1f7f3" font-size="15" font-weight="700" text-anchor="start">媒体控制</text>
+<text x="397" y="261" fill="#a9bbb4" font-size="11" font-weight="600" text-anchor="end">MoeKoe Music</text>
+<g transform="translate(404 249) scale(0.5833333333333334)">
+<path d="m6 9 6 6 6-6" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="132" y="276" width="54" height="54" rx="11" fill="url(#album)"/>
+<path d="M141 316l12-13 8 7 10-15 8 21z" fill="#1a594c" fill-opacity=".83"/>
+<circle cx="151" cy="293" r="4" fill="#eaf3ca"/>
+<text x="199" y="299" fill="#f1f7f3" font-size="17" font-weight="700" text-anchor="start">雨的印记</text>
+<text x="199" y="320" fill="#a9bbb4" font-size="12" font-weight="500" text-anchor="start">航氏钢琴曲</text>
+<rect x="209.0" y="347" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(218.0 356.0) scale(0.6666666666666666)">
+<path d="M6 5v14m12-14-9 7 9 7z" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="256.0" y="344" width="40" height="40" rx="10" fill="#b9efcc"/>
+<g transform="translate(268.0 356.0) scale(0.6666666666666666)">
+<path d="M9 5v14m6-14v14" fill="none" stroke="#153629" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="309.0" y="347" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(318.0 356.0) scale(0.6666666666666666)">
+<path d="M18 5v14M6 5l9 7-9 7z" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="118" y="413" width="316" height="99" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(132 423) scale(0.75)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="159" y="438" fill="#f1f7f3" font-size="15" font-weight="700" text-anchor="start">系统音量</text>
+<text x="400" y="438" fill="#a9bbb4" font-size="12" font-weight="500" text-anchor="end">应用混音</text>
+<g transform="translate(404 426) scale(0.5833333333333334)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(133 459) scale(0.6666666666666666)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="162" y="465" width="217" height="4" rx="2" fill="#81968a" fill-opacity="0.37"/>
+<rect x="162" y="465" width="134.54" height="4" rx="2" fill="#b9efcc"/>
+<circle cx="296.53999999999996" cy="467" r="5.5" fill="#b9efcc"/>
+<text x="419" y="471" fill="#f1f7f3" font-size="12" font-weight="600" text-anchor="end">62%</text>
+<text x="134" y="495" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">扬声器 · Realtek Audio</text>
+<rect x="118" y="524" width="316" height="58" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(132 543) scale(0.75)">
+<path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="159" y="558" fill="#f1f7f3" font-size="15" font-weight="700" text-anchor="start">快捷启动</text>
+<rect x="296" y="536" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(305.0 545.0) scale(0.6666666666666666)">
+<path d="M3 4h18v16H3zm4 5 3 3-3 3m6 0h4" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="335" y="536" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(344.0 545.0) scale(0.6666666666666666)">
+<path d="M3 6h7l2 2h9v11H3z" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="374" y="536" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(383.0 545.0) scale(0.6666666666666666)">
+<path d="M12 5v14M5 12h14" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="118" y="594" width="316" height="54" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(132 611) scale(0.75)">
+<path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a5 5 0 0 1 6 0m-3 3h.01" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="159" y="626" fill="#f1f7f3" font-size="15" font-weight="700" text-anchor="start">连接管理</text>
+<text x="399" y="626" fill="#a9bbb4" font-size="12" font-weight="500" text-anchor="end">Home-5G</text>
+<g transform="translate(404 614) scale(0.5833333333333334)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(127 665) scale(0.5833333333333334)">
+<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM9 3h6l.7 2.4 2.3 1.3 2.4-.6 3 5.2-1.7 1.8v2.6l1.7 1.8-3 5.2-2.4-.6-2.3 1.3-.7 2.4H9l-.7-2.4-2.3-1.3-2.4.6-3-5.2 1.7-1.8v-2.6L.6 11.3l3-5.2 2.4.6 2.3-1.3Z" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="149" y="677" fill="#a9bbb4" font-size="12" font-weight="600" text-anchor="start">面板设置</text>
+<g transform="translate(338 666) scale(0.5416666666666666)">
+<path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="426" y="677" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="end">贴边 · 已锁定</text>
+<rect x="563" y="182" width="340" height="532" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="562" y="173" width="340" height="532" rx="24" fill="#ffffff" fill-opacity=".85" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(576 193) scale(0.6666666666666666)">
+<path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="600" y="209" fill="#182b24" font-size="19" font-weight="700" text-anchor="start">桌面控制</text>
+<rect x="759" y="188" width="34" height="34" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(768.0 197.0) scale(0.6666666666666666)">
+<path d="m15 3 6 6-3 1-4 4v4l-3 1-6-6 1-3h4l4-4 1-3ZM8 16l-5 5" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="799" y="188" width="34" height="34" rx="10" fill="#236849"/>
+<g transform="translate(808.0 197.0) scale(0.6666666666666666)">
+<path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="839" y="188" width="34" height="34" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(848.0 197.0) scale(0.6666666666666666)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="574" y="235" width="316" height="166" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(588 246) scale(0.75)">
+<path d="M9 18V5l12-2v13M9 18c0 1.7-1.8 3-4 3s-3-1-3-2.4C2 17 3.8 16 6 16c1.7 0 3 .8 3 2Zm12-2c0 1.7-1.8 3-4 3s-3-1-3-2.4c0-1.6 1.8-2.6 4-2.6 1.7 0 3 .8 3 2Z" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="615" y="261" fill="#182b24" font-size="15" font-weight="700" text-anchor="start">媒体控制</text>
+<text x="853" y="261" fill="#425a4e" font-size="11" font-weight="600" text-anchor="end">MoeKoe Music</text>
+<g transform="translate(860 249) scale(0.5833333333333334)">
+<path d="m6 9 6 6 6-6" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="588" y="276" width="54" height="54" rx="11" fill="url(#album)"/>
+<path d="M597 316l12-13 8 7 10-15 8 21z" fill="#1a594c" fill-opacity=".83"/>
+<circle cx="607" cy="293" r="4" fill="#eaf3ca"/>
+<text x="655" y="299" fill="#182b24" font-size="17" font-weight="700" text-anchor="start">雨的印记</text>
+<text x="655" y="320" fill="#425a4e" font-size="12" font-weight="500" text-anchor="start">航氏钢琴曲</text>
+<rect x="665.0" y="347" width="34" height="34" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(674.0 356.0) scale(0.6666666666666666)">
+<path d="M6 5v14m12-14-9 7 9 7z" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="712.0" y="344" width="40" height="40" rx="10" fill="#236849"/>
+<g transform="translate(724.0 356.0) scale(0.6666666666666666)">
+<path d="M9 5v14m6-14v14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="765.0" y="347" width="34" height="34" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(774.0 356.0) scale(0.6666666666666666)">
+<path d="M18 5v14M6 5l9 7-9 7z" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="574" y="413" width="316" height="99" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(588 423) scale(0.75)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="615" y="438" fill="#182b24" font-size="15" font-weight="700" text-anchor="start">系统音量</text>
+<text x="856" y="438" fill="#425a4e" font-size="12" font-weight="500" text-anchor="end">应用混音</text>
+<g transform="translate(860 426) scale(0.5833333333333334)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(589 459) scale(0.6666666666666666)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="618" y="465" width="217" height="4" rx="2" fill="#9baea4" fill-opacity="0.37"/>
+<rect x="618" y="465" width="134.54" height="4" rx="2" fill="#236849"/>
+<circle cx="752.54" cy="467" r="5.5" fill="#236849"/>
+<text x="875" y="471" fill="#182b24" font-size="12" font-weight="600" text-anchor="end">62%</text>
+<text x="590" y="495" fill="#425a4e" font-size="11" font-weight="500" text-anchor="start">扬声器 · Realtek Audio</text>
+<rect x="574" y="524" width="316" height="58" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(588 543) scale(0.75)">
+<path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="615" y="558" fill="#182b24" font-size="15" font-weight="700" text-anchor="start">快捷启动</text>
+<rect x="752" y="536" width="34" height="34" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(761.0 545.0) scale(0.6666666666666666)">
+<path d="M3 4h18v16H3zm4 5 3 3-3 3m6 0h4" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="791" y="536" width="34" height="34" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(800.0 545.0) scale(0.6666666666666666)">
+<path d="M3 6h7l2 2h9v11H3z" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="830" y="536" width="34" height="34" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(839.0 545.0) scale(0.6666666666666666)">
+<path d="M12 5v14M5 12h14" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="574" y="594" width="316" height="54" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(588 611) scale(0.75)">
+<path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a5 5 0 0 1 6 0m-3 3h.01" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="615" y="626" fill="#182b24" font-size="15" font-weight="700" text-anchor="start">连接管理</text>
+<text x="855" y="626" fill="#425a4e" font-size="12" font-weight="500" text-anchor="end">Home-5G</text>
+<g transform="translate(860 614) scale(0.5833333333333334)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(583 665) scale(0.5833333333333334)">
+<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM9 3h6l.7 2.4 2.3 1.3 2.4-.6 3 5.2-1.7 1.8v2.6l1.7 1.8-3 5.2-2.4-.6-2.3 1.3-.7 2.4H9l-.7-2.4-2.3-1.3-2.4.6-3-5.2 1.7-1.8v-2.6L.6 11.3l3-5.2 2.4.6 2.3-1.3Z" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="605" y="677" fill="#425a4e" font-size="12" font-weight="600" text-anchor="start">面板设置</text>
+<g transform="translate(794 666) scale(0.5416666666666666)">
+<path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="882" y="677" fill="#425a4e" font-size="11" font-weight="500" text-anchor="end">贴边 · 已锁定</text>
+<rect x="1359" y="146" width="5" height="587" rx="0" fill="#e8f7e9" fill-opacity="0.38"/>
+<rect x="1364" y="146" width="27" height="587" rx="0" fill="#182c26" fill-opacity="0.55"/>
+<rect x="1317" y="382" width="47" height="104" rx="14" fill="#101715" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.18"/>
+<g transform="translate(1330 400) scale(0.8333333333333334)">
+<path d="m15 6-6 6 6 6" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1333 445) scale(0.5833333333333334)">
+<path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1298" y="425" fill="#f1f7f3" font-size="13" font-weight="650" text-anchor="end">点击展开</text>
+<path d="M1303 420h10" fill="none" stroke="#d9eee1" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="775" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">媒体会话</text>
+<rect x="48" y="791" width="432" height="420" rx="21" fill="#e3ebe6" stroke="#254638" stroke-opacity=".14"/>
+<text x="504" y="775" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">应用混音</text>
+<rect x="504" y="791" width="432" height="420" rx="21" fill="#e3ebe6" stroke="#254638" stroke-opacity=".14"/>
+<text x="960" y="775" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">连接管理</text>
+<rect x="960" y="791" width="432" height="420" rx="21" fill="#e3ebe6" stroke="#254638" stroke-opacity=".14"/>
+<text x="48" y="1251" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">快捷启动</text>
+<rect x="48" y="1267" width="432" height="397" rx="21" fill="#e3ebe6" stroke="#254638" stroke-opacity=".14"/>
+<text x="504" y="1251" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">设备状态</text>
+<rect x="504" y="1267" width="432" height="397" rx="21" fill="#e3ebe6" stroke="#254638" stroke-opacity=".14"/>
+<text x="960" y="1251" fill="#162b24" font-size="17" font-weight="700" text-anchor="start">面板设置</text>
+<rect x="960" y="1267" width="432" height="397" rx="21" fill="#e3ebe6" stroke="#254638" stroke-opacity=".14"/>
+<rect x="73" y="818" width="384" height="384" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="72" y="809" width="384" height="384" rx="24" fill="#101715" fill-opacity=".91" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(89 828) scale(0.75)">
+<path d="m11 6-6 6 6 6m-6-6h14" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="118" y="843" fill="#f1f7f3" font-size="19" font-weight="700" text-anchor="start">媒体控制</text>
+<rect x="86" y="860" width="356" height="166" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(100 871) scale(0.75)">
+<path d="M9 18V5l12-2v13M9 18c0 1.7-1.8 3-4 3s-3-1-3-2.4C2 17 3.8 16 6 16c1.7 0 3 .8 3 2Zm12-2c0 1.7-1.8 3-4 3s-3-1-3-2.4c0-1.6 1.8-2.6 4-2.6 1.7 0 3 .8 3 2Z" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="127" y="886" fill="#f1f7f3" font-size="15" font-weight="700" text-anchor="start">媒体控制</text>
+<text x="405" y="886" fill="#a9bbb4" font-size="11" font-weight="600" text-anchor="end">MoeKoe Music</text>
+<g transform="translate(412 874) scale(0.5833333333333334)">
+<path d="m6 9 6 6 6-6" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="100" y="901" width="54" height="54" rx="11" fill="url(#album)"/>
+<path d="M109 941l12-13 8 7 10-15 8 21z" fill="#1a594c" fill-opacity=".83"/>
+<circle cx="119" cy="918" r="4" fill="#eaf3ca"/>
+<text x="167" y="924" fill="#f1f7f3" font-size="17" font-weight="700" text-anchor="start">雨的印记</text>
+<text x="167" y="945" fill="#a9bbb4" font-size="12" font-weight="500" text-anchor="start">航氏钢琴曲</text>
+<rect x="197.0" y="972" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(206.0 981.0) scale(0.6666666666666666)">
+<path d="M6 5v14m12-14-9 7 9 7z" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="244.0" y="969" width="40" height="40" rx="10" fill="#b9efcc"/>
+<g transform="translate(256.0 981.0) scale(0.6666666666666666)">
+<path d="M9 5v14m6-14v14" fill="none" stroke="#153629" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="297.0" y="972" width="34" height="34" rx="10" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(306.0 981.0) scale(0.6666666666666666)">
+<path d="M18 5v14M6 5l9 7-9 7z" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="92" y="1056" fill="#a9bbb4" font-size="13" font-weight="650" text-anchor="start">选择播放器</text>
+<rect x="86" y="1070" width="356" height="101" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(100 1085) scale(0.7083333333333334)">
+<path d="M9 18V5l12-2v13M9 18c0 1.7-1.8 3-4 3s-3-1-3-2.4C2 17 3.8 16 6 16c1.7 0 3 .8 3 2Zm12-2c0 1.7-1.8 3-4 3s-3-1-3-2.4c0-1.6 1.8-2.6 4-2.6 1.7 0 3 .8 3 2Z" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="126" y="1095" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">MoeKoe Music</text>
+<text x="126" y="1114" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">正在播放 · 雨的印记</text>
+<g transform="translate(408 1092) scale(0.7083333333333334)">
+<path d="m5 12 4 4L19 6" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M98 1124H430" stroke="#ffffff" stroke-opacity="0.12"/>
+<g transform="translate(100 1138) scale(0.7083333333333334)">
+<path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="126" y="1148" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">浏览器</text>
+<text x="126" y="1167" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">已暂停</text>
+<rect x="529" y="818" width="384" height="384" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="528" y="809" width="384" height="384" rx="24" fill="#ffffff" fill-opacity=".85" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(545 828) scale(0.75)">
+<path d="m11 6-6 6 6 6m-6-6h14" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="574" y="843" fill="#182b24" font-size="19" font-weight="700" text-anchor="start">系统音量</text>
+<text x="547" y="871" fill="#425a4e" font-size="12" font-weight="500" text-anchor="start">输出设备 · 扬声器（Realtek Audio）</text>
+<text x="552" y="906" fill="#182b24" font-size="13" font-weight="650" text-anchor="start">主音量</text>
+<text x="823" y="906" fill="#425a4e" font-size="12" font-weight="600" text-anchor="end">62%</text>
+<rect x="552" y="923" width="272" height="4" rx="2" fill="#9baea4" fill-opacity="0.37"/>
+<rect x="552" y="923" width="168.64" height="4" rx="2" fill="#236849"/>
+<circle cx="720.64" cy="925" r="5.5" fill="#236849"/>
+<rect x="847" y="896" width="30" height="30" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(854.0 903.0) scale(0.6666666666666666)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M550 945H890" stroke="#172e23" stroke-opacity="0.14"/>
+<text x="552" y="969" fill="#425a4e" font-size="13" font-weight="650" text-anchor="start">应用混音</text>
+<text x="552" y="1000" fill="#182b24" font-size="13" font-weight="650" text-anchor="start">MoeKoe Music</text>
+<text x="823" y="1000" fill="#425a4e" font-size="12" font-weight="600" text-anchor="end">80%</text>
+<rect x="552" y="1017" width="272" height="4" rx="2" fill="#9baea4" fill-opacity="0.37"/>
+<rect x="552" y="1017" width="217.6" height="4" rx="2" fill="#236849"/>
+<circle cx="769.6" cy="1019" r="5.5" fill="#236849"/>
+<rect x="847" y="990" width="30" height="30" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(854.0 997.0) scale(0.6666666666666666)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="552" y="1060" fill="#182b24" font-size="13" font-weight="650" text-anchor="start">浏览器</text>
+<text x="823" y="1060" fill="#425a4e" font-size="12" font-weight="600" text-anchor="end">30%</text>
+<rect x="552" y="1077" width="272" height="4" rx="2" fill="#9baea4" fill-opacity="0.37"/>
+<rect x="552" y="1077" width="81.6" height="4" rx="2" fill="#236849"/>
+<circle cx="633.6" cy="1079" r="5.5" fill="#236849"/>
+<rect x="847" y="1050" width="30" height="30" rx="10" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(854.0 1057.0) scale(0.6666666666666666)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="552" y="1120" fill="#182b24" font-size="13" font-weight="650" text-anchor="start">系统声音</text>
+<text x="823" y="1120" fill="#425a4e" font-size="12" font-weight="600" text-anchor="end">0%</text>
+<rect x="552" y="1137" width="272" height="4" rx="2" fill="#9baea4" fill-opacity="0.37"/>
+<rect x="552" y="1137" width="0.0" height="4" rx="2" fill="#236849"/>
+<circle cx="552.0" cy="1139" r="5.5" fill="#236849"/>
+<rect x="847" y="1110" width="30" height="30" rx="10" fill="#236849"/>
+<g transform="translate(854.0 1117.0) scale(0.6666666666666666)">
+<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="985" y="818" width="384" height="384" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="984" y="809" width="384" height="384" rx="24" fill="#101715" fill-opacity=".91" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(1001 828) scale(0.75)">
+<path d="m11 6-6 6 6 6m-6-6h14" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1030" y="843" fill="#f1f7f3" font-size="19" font-weight="700" text-anchor="start">连接管理</text>
+<rect x="998" y="858" width="356" height="166" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(1011 876) scale(0.7083333333333334)">
+<path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a5 5 0 0 1 6 0m-3 3h.01" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1037" y="886" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">Wi-Fi</text>
+<text x="1037" y="905" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">Home-5G · 已连接</text>
+<rect x="1305" y="880" width="35" height="20" rx="10" fill="#b9efcc" fill-opacity="1"/>
+<circle cx="1330" cy="890" r="6" fill="#153629"/>
+<path d="M1010 916H1342" stroke="#ffffff" stroke-opacity="0.13"/>
+<text x="1010" y="941" fill="#a9bbb4" font-size="11" font-weight="650" text-anchor="start">可用网络</text>
+<text x="1011" y="971" fill="#f1f7f3" font-size="13" font-weight="650" text-anchor="start">Studio-5G</text>
+<text x="1327" y="971" fill="#b9efcc" font-size="12" font-weight="650" text-anchor="end">连接</text>
+<text x="1011" y="1000" fill="#f1f7f3" font-size="13" font-weight="500" text-anchor="start">访客网络</text>
+<text x="1327" y="1000" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="end">Windows 网络设置</text>
+<g transform="translate(1011 1039) scale(0.7083333333333334)">
+<path d="m6 7 12 10-6 5V2l6 5L6 17" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1037" y="1049" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">蓝牙</text>
+<text x="1037" y="1068" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">配对设备 · Windows 设置</text>
+<rect x="1305" y="1043" width="35" height="20" rx="10" fill="#b9efcc" fill-opacity="1"/>
+<circle cx="1330" cy="1053" r="6" fill="#153629"/>
+<path d="M1010 1078H1342" stroke="#ffffff" stroke-opacity="0.13"/>
+<g transform="translate(1011 1091) scale(0.7083333333333334)">
+<path d="m12 3 8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6Z" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1037" y="1101" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">VPN</text>
+<text x="1321" y="1109" fill="#a9bbb4" font-size="11" font-weight="600" text-anchor="end">设置</text>
+<g transform="translate(1325 1096) scale(0.5833333333333334)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M1010 1124H1342" stroke="#ffffff" stroke-opacity="0.13"/>
+<g transform="translate(1011 1137) scale(0.7083333333333334)">
+<path d="m3 13 7 1 2 7 2-1v-6l6-5c2-2 0-4-2-2l-5 5-8-1z" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1037" y="1147" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">飞行模式</text>
+<text x="1321" y="1155" fill="#a9bbb4" font-size="11" font-weight="600" text-anchor="end">设置</text>
+<g transform="translate(1325 1142) scale(0.5833333333333334)">
+<path d="m9 6 6 6-6 6" fill="none" stroke="#a9bbb4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="73" y="1294" width="384" height="361" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="72" y="1285" width="384" height="361" rx="24" fill="#ffffff" fill-opacity=".85" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(89 1304) scale(0.75)">
+<path d="m11 6-6 6 6 6m-6-6h14" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="118" y="1319" fill="#182b24" font-size="19" font-weight="700" text-anchor="start">快捷启动</text>
+<text x="91" y="1347" fill="#425a4e" font-size="12" font-weight="500" text-anchor="start">拖动把手调整顺序</text>
+<rect x="87" y="1364" width="354" height="52" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(97 1381) scale(0.6666666666666666)">
+<path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(123 1380) scale(0.75)">
+<path d="M3 4h18v16H3zm4 5 3 3-3 3m6 0h4" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="153" y="1386" fill="#182b24" font-size="14" font-weight="700" text-anchor="start">终端</text>
+<text x="153" y="1404" fill="#425a4e" font-size="10" font-weight="500" text-anchor="start">应用</text>
+<text x="423" y="1396" fill="#425a4e" font-size="12" font-weight="600" text-anchor="end">移除</text>
+<rect x="87" y="1426" width="354" height="52" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(97 1443) scale(0.6666666666666666)">
+<path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(123 1442) scale(0.75)">
+<path d="M3 6h7l2 2h9v11H3z" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="153" y="1448" fill="#182b24" font-size="14" font-weight="700" text-anchor="start">项目文件夹</text>
+<text x="153" y="1466" fill="#425a4e" font-size="10" font-weight="500" text-anchor="start">文件夹</text>
+<text x="423" y="1458" fill="#425a4e" font-size="12" font-weight="600" text-anchor="end">移除</text>
+<rect x="87" y="1488" width="354" height="52" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(97 1505) scale(0.6666666666666666)">
+<path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" fill="none" stroke="#425a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(123 1504) scale(0.75)">
+<path d="m10 13 4-4m-5 8-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 6a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="153" y="1510" fill="#182b24" font-size="14" font-weight="700" text-anchor="start">项目文档</text>
+<text x="153" y="1528" fill="#425a4e" font-size="10" font-weight="500" text-anchor="start">网址</text>
+<text x="423" y="1520" fill="#425a4e" font-size="12" font-weight="600" text-anchor="end">移除</text>
+<rect x="87" y="1566" width="354" height="49" rx="11" fill="#236849"/>
+<g transform="translate(201 1582) scale(0.6666666666666666)">
+<path d="M12 5v14M5 12h14" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="226" y="1596" fill="#ffffff" font-size="14" font-weight="700" text-anchor="start">添加快捷方式</text>
+<rect x="529" y="1294" width="384" height="361" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="528" y="1285" width="384" height="361" rx="24" fill="#101715" fill-opacity=".91" stroke="#ffffff" stroke-opacity=".15"/>
+<g transform="translate(545 1304) scale(0.75)">
+<path d="m11 6-6 6 6 6m-6-6h14" fill="none" stroke="#f1f7f3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="574" y="1319" fill="#f1f7f3" font-size="19" font-weight="700" text-anchor="start">设备状态</text>
+<rect x="543" y="1339" width="175" height="126" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<text x="556" y="1364" fill="#a9bbb4" font-size="13" font-weight="650" text-anchor="start">CPU</text>
+<text x="556" y="1400" fill="#f1f7f3" font-size="29" font-weight="700" text-anchor="start">24%</text>
+<rect x="558" y="1416" width="145" height="4" rx="2" fill="#81968a" fill-opacity="0.37"/>
+<rect x="558" y="1416" width="34.8" height="4" rx="2" fill="#b9efcc"/>
+<circle cx="592.8" cy="1418" r="5.5" fill="#b9efcc"/>
+<text x="556" y="1444" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">当前占用</text>
+<rect x="722" y="1339" width="175" height="126" rx="13" fill="#ffffff" fill-opacity=".065" stroke="#ffffff" stroke-opacity=".15"/>
+<text x="735" y="1364" fill="#a9bbb4" font-size="13" font-weight="650" text-anchor="start">内存</text>
+<text x="735" y="1400" fill="#f1f7f3" font-size="29" font-weight="700" text-anchor="start">48%</text>
+<rect x="737" y="1416" width="145" height="4" rx="2" fill="#81968a" fill-opacity="0.37"/>
+<rect x="737" y="1416" width="69.6" height="4" rx="2" fill="#b9efcc"/>
+<circle cx="806.6" cy="1418" r="5.5" fill="#b9efcc"/>
+<text x="735" y="1444" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">7.7 / 16 GB</text>
+<g transform="translate(554 1493) scale(0.7083333333333334)">
+<path d="M4 4h16l2 11v5H2v-5zm-2 11h20m-5 2.5h.01" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="580" y="1503" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">系统盘 (C:)</text>
+<text x="580" y="1522" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">剩余 128 GB / 512 GB</text>
+<path d="M552 1538H886" stroke="#ffffff" stroke-opacity="0.13"/>
+<g transform="translate(554 1557) scale(0.7083333333333334)">
+<path d="M2 7h17v10H2zm19 3v4M5 10h9" fill="none" stroke="#b9efcc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="580" y="1567" fill="#f1f7f3" font-size="14" font-weight="650" text-anchor="start">电池</text>
+<text x="580" y="1586" fill="#a9bbb4" font-size="11" font-weight="500" text-anchor="start">84% · 正在充电</text>
+<rect x="985" y="1294" width="384" height="361" rx="24" fill="#0a221c" fill-opacity="0.12"/>
+<rect x="984" y="1285" width="384" height="361" rx="24" fill="#ffffff" fill-opacity=".85" stroke="#172e23" stroke-opacity=".16"/>
+<g transform="translate(1001 1304) scale(0.75)">
+<path d="m11 6-6 6 6 6m-6-6h14" fill="none" stroke="#182b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1030" y="1319" fill="#182b24" font-size="19" font-weight="700" text-anchor="start">面板设置</text>
+<text x="1002" y="1350" fill="#425a4e" font-size="13" font-weight="650" text-anchor="start">主题</text>
+<rect x="1001" y="1362" width="171" height="67" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<rect x="1010" y="1374" width="37" height="28" rx="6" fill="#263b33"/>
+<rect x="1015" y="1379" width="27" height="6" rx="2" fill="#f1f7f3" fill-opacity="0.75"/>
+<rect x="1015" y="1388" width="16" height="5" rx="2" fill="#f1f7f3" fill-opacity="0.32"/>
+<text x="1055" y="1392" fill="#182b24" font-size="12" font-weight="650" text-anchor="start">黑色半透明</text>
+<g transform="translate(1143 1379) scale(0.6666666666666666)">
+<path d="m5 12 4 4L19 6" fill="none" stroke="#236849" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="1180" y="1362" width="171" height="67" rx="13" fill="#fafffc" fill-opacity=".72" stroke="#172e23" stroke-opacity=".16"/>
+<rect x="1189" y="1374" width="37" height="28" rx="6" fill="#e2eee7"/>
+<rect x="1194" y="1379" width="27" height="6" rx="2" fill="#182b24" fill-opacity="0.75"/>
+<rect x="1194" y="1388" width="16" height="5" rx="2" fill="#182b24" fill-opacity="0.32"/>
+<text x="1234" y="1392" fill="#182b24" font-size="12" font-weight="650" text-anchor="start">白色半透明</text>
+<text x="1004" y="1464" fill="#182b24" font-size="13" font-weight="600" text-anchor="start">贴边吸附</text>
+<rect x="1312" y="1449" width="35" height="20" rx="10" fill="#236849" fill-opacity="1"/>
+<circle cx="1337" cy="1459" r="6" fill="#ffffff"/>
+<path d="M1004 1477H1347" stroke="#172e23" stroke-opacity="0.12"/>
+<text x="1004" y="1503" fill="#182b24" font-size="13" font-weight="600" text-anchor="start">锁定位置</text>
+<rect x="1312" y="1488" width="35" height="20" rx="10" fill="#236849" fill-opacity="1"/>
+<circle cx="1337" cy="1498" r="6" fill="#ffffff"/>
+<path d="M1004 1516H1347" stroke="#172e23" stroke-opacity="0.12"/>
+<text x="1004" y="1542" fill="#182b24" font-size="13" font-weight="600" text-anchor="start">始终置顶</text>
+<rect x="1312" y="1527" width="35" height="20" rx="10" fill="#9baea4" fill-opacity="0.4"/>
+<circle cx="1322" cy="1537" r="6" fill="#425a4e"/>
+<path d="M1004 1555H1347" stroke="#172e23" stroke-opacity="0.12"/>
+<text x="1004" y="1581" fill="#182b24" font-size="13" font-weight="600" text-anchor="start">设备状态</text>
+<rect x="1312" y="1566" width="35" height="20" rx="10" fill="#9baea4" fill-opacity="0.4"/>
+<circle cx="1322" cy="1576" r="6" fill="#425a4e"/>
+</g></svg>

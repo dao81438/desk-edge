@@ -1,0 +1,14 @@
+{
+  "Name": "黑色半透明",
+  "Surface": "#101715",
+  "Opacity": 0.91,
+  "Card": "#FFFFFF",
+  "CardOpacity": 0.065,
+  "Border": "#26FFFFFF",
+  "Text": "#F1F7F3",
+  "Muted": "#A9BBB4",
+  "Accent": "#B9EFCC",
+  "AccentText": "#153629",
+  "Radius": 13,
+  "Spacing": 10
+}

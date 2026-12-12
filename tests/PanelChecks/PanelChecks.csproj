@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../DesktopPanel/NativeWindow.cs" Link="NativeWindow.cs" />
+    <Compile Include="../../DesktopPanel/Preferences.cs" Link="Preferences.cs" />
+    <Compile Include="../../DesktopPanel/Wifi.cs" Link="Wifi.cs" />
+    <Compile Include="../../DesktopPanel/ThemeDefinition.cs" Link="ThemeDefinition.cs" />
+    <EmbeddedResource Include="../../DesktopPanel/Themes/*.json" LogicalName="DesktopPanel.Themes.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
