@@ -27,9 +27,49 @@ internal sealed record Shortcut(string Title, ShortcutKind Kind, string Target)
         (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 }
 
+[Flags]
+internal enum HotKeyModifiers : uint { Alt = 1, Control = 2, Shift = 4, Windows = 8 }
+
+internal sealed record PanelHotKey(HotKeyModifiers Modifiers, uint Key)
+{
+    public bool IsValid =>
+        (Modifiers & (HotKeyModifiers.Alt | HotKeyModifiers.Control | HotKeyModifiers.Windows)) != 0 &&
+        ((uint)Modifiers & ~15u) == 0 &&
+        Key is 0x20 or >= 0x25 and <= 0x28 or >= 0x30 and <= 0x39 or >= 0x41 and <= 0x5A or >= 0x70 and <= 0x87;
+
+    public string Display()
+    {
+        var parts = new List<string>();
+        if (Modifiers.HasFlag(HotKeyModifiers.Control)) parts.Add("Ctrl");
+        if (Modifiers.HasFlag(HotKeyModifiers.Alt)) parts.Add("Alt");
+        if (Modifiers.HasFlag(HotKeyModifiers.Shift)) parts.Add("Shift");
+        if (Modifiers.HasFlag(HotKeyModifiers.Windows)) parts.Add("Win");
+        parts.Add(Key switch
+        {
+            0x20 => "空格", 0x25 => "←", 0x26 => "↑", 0x27 => "→", 0x28 => "↓",
+            >= 0x70 and <= 0x87 => $"F{Key - 0x6F}",
+            _ => ((char)Key).ToString(),
+        });
+        return string.Join(" + ", parts);
+    }
+}
+
+internal sealed record LayerAppearance(string? Color, double? Opacity)
+{
+    public static bool IsRgb(string? color) =>
+        color is { Length: 7 } && color[0] == '#' && color.Skip(1).All(Uri.IsHexDigit);
+
+    public LayerAppearance Normalized() => new(
+        IsRgb(Color) ? Color!.ToUpperInvariant() : null,
+        Opacity is { } value && double.IsFinite(value) ? Math.Clamp(value, 0, 1) : null);
+}
+
 internal sealed class Preferences
 {
     public string Theme { get; set; } = "dark";
+    public PanelHotKey? OpenHotKey { get; set; }
+    public LayerAppearance? BackgroundAppearance { get; set; }
+    public LayerAppearance? CardAppearance { get; set; }
     public Placement Placement { get; set; } = new();
     public bool Snap { get; set; } = true;
     public bool Locked { get; set; }
@@ -60,7 +100,13 @@ internal sealed class PreferencesStore
             Value = new();
         }
 
+        if (Value.OpenHotKey is { IsValid: false })
+            Value.OpenHotKey = null;
+        Value.BackgroundAppearance = Value.BackgroundAppearance?.Normalized();
+        Value.CardAppearance = Value.CardAppearance?.Normalized();
         Value.Placement = (Value.Placement ?? new()).Normalized();
+        if (Value.Collapsed && Value.Placement.Edge == Edge.Floating)
+            Value.Placement = Value.Placement with { Edge = Edge.Right };
         Value.CardOrder = (Value.CardOrder ?? new()).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
         Value.HiddenCards ??= new(StringComparer.Ordinal) { "device" };
         Value.Shortcuts = (Value.Shortcuts ?? new()).Where(item => item is not null &&

@@ -20,9 +20,14 @@ internal sealed class PanelWindow : Window
     private readonly Dictionary<string, IPanelCard> cards = new(StringComparer.Ordinal);
     private readonly DispatcherTimer timer;
     private readonly DispatcherTimer dragTimer;
+    private readonly DispatcherTimer hoverTimer;
     private readonly Forms.NotifyIcon tray;
     private SettingsWindow? settings;
     private FrameworkElement? dragHandle;
+    private Border? collapsedHandle;
+    private int hotKeyId;
+    private PanelHotKey? registeredHotKey;
+    internal bool HasOpenHotKey => registeredHotKey is not null;
     private NativeWindow.Point dragStart;
     private NativeWindow.Rect dragFrame;
     private nint hwnd;
@@ -72,6 +77,8 @@ internal sealed class PanelWindow : Window
             hwnd = new WindowInteropHelper(this).Handle;
             NativeWindow.Configure(hwnd, true);
             HwndSource.FromHwnd(hwnd).AddHook(WindowProc);
+            if (Options.OpenHotKey is { } hotKey)
+                TryRegisterHotKey(hotKey);
             QueuePlacement();
         };
         SizeChanged += (_, _) => QueuePlacement();
@@ -88,6 +95,8 @@ internal sealed class PanelWindow : Window
             if (!NativeWindow.LeftButtonDown())
                 CompleteMove();
         };
+        hoverTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(60) };
+        hoverTimer.Tick += (_, _) => UpdateHandleVisibility();
         timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background,
             (_, _) => _ = RefreshAsync(), Dispatcher);
         Render();
@@ -105,11 +114,14 @@ internal sealed class PanelWindow : Window
         if (Options.Collapsed)
         {
             RenderHandle();
+            hoverTimer.Start();
             ((DeviceCard)cards["device"]).Pause();
             QueuePlacement();
             return;
         }
 
+        hoverTimer.Stop();
+        collapsedHandle = null;
         Width = 352;
         var root = Shell();
         var container = new DockPanel { LastChildFill = true };
@@ -124,9 +136,9 @@ internal sealed class PanelWindow : Window
         footer.Children.Add(message);
         if (activeCard is null)
         {
-            var alignment = Options.Placement.Edge == Edge.Floating ? "浮动" : "贴边";
-            var badge = Ui.Text(alignment + (Options.Locked ? " · 已锁定" : ""), 11, muted: true);
-            footer.Children.Add(Ui.Split(Ui.Button("面板设置", OpenSettings), badge));
+            var preferences = Ui.Button("面板设置", OpenSettings);
+            preferences.HorizontalAlignment = HorizontalAlignment.Left;
+            footer.Children.Add(preferences);
         }
         DockPanel.SetDock(footer, Dock.Bottom);
         container.Children.Add(footer);
@@ -225,12 +237,72 @@ internal sealed class PanelWindow : Window
         }, "展开桌面控制", Expand);
         button.Width = vertical ? 34 : 88;
         button.Height = vertical ? 76 : 33;
-        if (Options.Locked)
-            button.ToolTip = "展开桌面控制 · 位置已锁定";
         var shell = Shell();
         shell.Padding = new Thickness(2);
-        shell.Child = button;
+        // Leave a barely visible hit surface at zero background and card opacity.
+        var hitArea = new Grid { Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) };
+        hitArea.Children.Add(button);
+        shell.Child = hitArea;
+        shell.Opacity = 0;
+        shell.IsHitTestVisible = false;
+        collapsedHandle = shell;
         Content = shell;
+    }
+
+    private void UpdateHandleVisibility()
+    {
+        if (collapsedHandle is not { } handle || hwnd == 0 || !IsVisible)
+            return;
+
+        int thickness = (int)Math.Ceiling(5 * VisualTreeHelper.GetDpi(this).DpiScaleX);
+        bool reveal = Positioning.RevealHandle(Options.Placement.Edge, NativeWindow.Bounds(hwnd),
+            NativeWindow.Cursor(), thickness, handle.IsHitTestVisible);
+        if (reveal == handle.IsHitTestVisible)
+            return;
+        handle.Opacity = reveal ? 1 : 0;
+        handle.IsHitTestVisible = reveal;
+        if (reveal)
+            NativeWindow.Raise(hwnd, Options.Pinned);
+    }
+
+    private bool TryRegisterHotKey(PanelHotKey hotKey)
+    {
+        if (registeredHotKey == hotKey)
+            return true;
+        int nextId = hotKeyId == 1 ? 2 : 1;
+        if (!hotKey.IsValid || !NativeWindow.RegisterHotKey(hwnd, nextId, hotKey))
+            return false;
+
+        if (hotKeyId != 0)
+            NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
+        hotKeyId = nextId;
+        registeredHotKey = hotKey;
+        return true;
+    }
+
+    internal bool SetOpenHotKey(PanelHotKey? hotKey)
+    {
+        if (hotKey is not null && !TryRegisterHotKey(hotKey))
+            return false;
+        if (hotKey is null && hotKeyId != 0)
+        {
+            NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
+            hotKeyId = 0;
+            registeredHotKey = null;
+        }
+        Options.OpenHotKey = hotKey;
+        Save();
+        return true;
+    }
+
+    internal void SetAppearance(bool cards, LayerAppearance? appearance)
+    {
+        if (cards)
+            Options.CardAppearance = appearance;
+        else
+            Options.BackgroundAppearance = appearance;
+        themes.Apply(Options);
+        Save();
     }
 
     internal void Save()
@@ -256,7 +328,7 @@ internal sealed class PanelWindow : Window
     internal void SelectTheme(string id)
     {
         Options.Theme = id;
-        themes.Apply(id);
+        themes.Apply(Options);
         Save();
     }
 
@@ -334,6 +406,11 @@ internal sealed class PanelWindow : Window
         {
             handled = true;
             return NativeWindow.NoActivate;
+        }
+        if (messageId == NativeWindow.HotKeyMessage && hotKeyId != 0 && wParam == hotKeyId)
+        {
+            handled = true;
+            ShowPanel();
         }
         if (messageId is NativeWindow.DisplayChange or NativeWindow.SettingChange)
             QueuePlacement();
@@ -452,6 +529,9 @@ internal sealed class PanelWindow : Window
         closing = true;
         timer.Stop();
         dragTimer.Stop();
+        hoverTimer.Stop();
+        if (hotKeyId != 0)
+            NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
         tray.Visible = false;
         tray.ContextMenuStrip?.Dispose();
         tray.Dispose();

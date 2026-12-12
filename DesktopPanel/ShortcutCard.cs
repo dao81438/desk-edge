@@ -110,19 +110,38 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
         var editor = Ui.Stack();
         editor.Margin = new Thickness(17);
-        var kind = new ComboBox { MinHeight = 30, IsEditable = false, ItemsSource = Enum.GetValues<ShortcutKind>().Select(KindLabel).ToArray(),
-            SelectedIndex = (int)(existing?.Kind ?? ShortcutKind.Application) };
+        var selectedKind = existing?.Kind ?? ShortcutKind.Application;
+        var targets = new System.Collections.Generic.Dictionary<ShortcutKind, string>();
+        var kinds = Ui.Buttons();
         var name = new TextBox { Text = existing?.Title ?? "", MaxLength = 70, MinHeight = 29, VerticalContentAlignment = VerticalAlignment.Center };
         var target = new TextBox { Text = existing?.Target ?? "", MaxLength = 2048, MinHeight = 29, VerticalContentAlignment = VerticalAlignment.Center };
         var browse = Ui.Button("浏览", Browse);
         var formStatus = Ui.Note("");
+        var targetLabel = Ui.Text("", 13, true);
+        foreach (var type in Enum.GetValues<ShortcutKind>())
+        {
+            var option = new RadioButton
+            {
+                Content = KindLabel(type), IsChecked = selectedKind == type,
+                VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 15, 4),
+            };
+            option.SetResourceReference(Control.ForegroundProperty, "Ink");
+            option.Checked += (_, _) =>
+            {
+                targets[selectedKind] = target.Text;
+                selectedKind = type;
+                target.Text = targets.TryGetValue(type, out var previous) ? previous : "";
+                UpdateTarget();
+            };
+            kinds.Children.Add(option);
+        }
         editor.Children.Add(Ui.Text("类型", 13, true));
-        editor.Children.Add(kind);
+        editor.Children.Add(kinds);
         Ui.Gap(editor);
         editor.Children.Add(Ui.Text("名称", 13, true));
         editor.Children.Add(name);
         Ui.Gap(editor);
-        editor.Children.Add(Ui.Text("路径或网址", 13, true));
+        editor.Children.Add(targetLabel);
         editor.Children.Add(Ui.Split(target, browse));
         editor.Children.Add(formStatus);
         var apply = Ui.Button("保存", Apply, true);
@@ -146,16 +165,27 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
             actions.HorizontalAlignment = HorizontalAlignment.Right;
             editor.Children.Add(actions);
         }
-        kind.SelectionChanged += (_, _) => UpdateBrowse();
-        UpdateBrowse();
+        UpdateTarget();
         dialog.Content = editor;
         dialog.ShowDialog();
 
-        void UpdateBrowse() => browse.Visibility = kind.SelectedIndex == (int)ShortcutKind.Website ? Visibility.Collapsed : Visibility.Visible;
+        void UpdateTarget()
+        {
+            bool website = selectedKind == ShortcutKind.Website;
+            targetLabel.Text = selectedKind switch
+            {
+                ShortcutKind.Website => "网址",
+                ShortcutKind.Folder => "所选文件夹",
+                _ => "所选应用或快捷方式",
+            };
+            target.IsReadOnly = !website;
+            browse.Visibility = website ? Visibility.Collapsed : Visibility.Visible;
+            formStatus.Text = "";
+        }
 
         void Browse()
         {
-            if (kind.SelectedIndex == (int)ShortcutKind.Folder)
+            if (selectedKind == ShortcutKind.Folder)
             {
                 var folders = new OpenFolderDialog { Title = "选择文件夹" };
                 if (folders.ShowDialog(dialog) == true)
@@ -173,11 +203,21 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
         void Apply()
         {
-            var type = (ShortcutKind)kind.SelectedIndex;
+            var type = selectedKind;
             string destination = target.Text.Trim();
-            if (string.IsNullOrWhiteSpace(name.Text) || !TargetExists(type, destination))
+            if (string.IsNullOrWhiteSpace(name.Text))
             {
-                formStatus.Text = "请输入名称和有效路径，或以 http://、https:// 开头的网址。";
+                formStatus.Text = "请输入快捷方式名称。";
+                return;
+            }
+            if (!TargetExists(type, destination))
+            {
+                formStatus.Text = type switch
+                {
+                    ShortcutKind.Folder => "请选择一个现有文件夹。",
+                    ShortcutKind.Website => "请输入以 http:// 或 https:// 开头的网址。",
+                    _ => "请选择现有应用或 Windows 快捷方式。",
+                };
                 return;
             }
 

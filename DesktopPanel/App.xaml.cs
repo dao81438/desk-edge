@@ -22,7 +22,7 @@ public partial class App : Application
 
         var store = new PreferencesStore();
         var themes = new ThemeCatalog();
-        themes.Apply(store.Value.Theme);
+        themes.Apply(store.Value);
         var panel = new PanelWindow(store, themes);
         MainWindow = panel;
         panel.Show();

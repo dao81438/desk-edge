@@ -5,8 +5,10 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using Forms = System.Windows.Forms;
 
 namespace DesktopPanel;
 
@@ -17,6 +19,8 @@ internal sealed class SettingsWindow : Window
     private readonly ThemeCatalog themes;
     private readonly StackPanel cardRows;
     private readonly StackPanel themeRows;
+    private readonly Action syncBackground;
+    private readonly Action syncCards;
     private readonly TextBlock status;
     private readonly CheckBox snap;
     private readonly CheckBox locked;
@@ -48,6 +52,15 @@ internal sealed class SettingsWindow : Window
         body.Children.Add(themeRows);
         body.Children.Add(Ui.Buttons(Ui.Button("打开主题文件夹", OpenThemes), Ui.Button("重新加载主题", ReloadThemes)));
         Ui.Gap(body, 18);
+        body.Children.Add(Ui.Text("配色与透明度", 17, true));
+        Ui.Gap(body);
+        var background = BuildAppearance("面板背景", false);
+        syncBackground = background.Sync;
+        body.Children.Add(background.View);
+        var components = BuildAppearance("组件卡片", true);
+        syncCards = components.Sync;
+        body.Children.Add(components.View);
+        Ui.Gap(body, 8);
 
         body.Children.Add(Ui.Text("窗口", 17, true));
         Ui.Gap(body);
@@ -55,6 +68,8 @@ internal sealed class SettingsWindow : Window
         snap = AddToggle(general, "贴边吸附", UpdateWindow);
         locked = AddToggle(general, "锁定位置", UpdateWindow);
         pinned = AddToggle(general, "始终置顶", UpdateWindow);
+        Ui.Gap(general);
+        general.Children.Add(BuildHotKey());
         body.Children.Add(Ui.Box(general));
 
         body.Children.Add(Ui.Text("卡片", 17, true));
@@ -98,6 +113,8 @@ internal sealed class SettingsWindow : Window
             {
                 panel.SelectTheme(choice.Key);
                 RenderThemes();
+                syncBackground();
+                syncCards();
             }, active);
             if (choice.Key is "dark" or "light")
             {
@@ -121,10 +138,146 @@ internal sealed class SettingsWindow : Window
         if (!themes.Choices.Any(choice => choice.Key == store.Value.Theme))
             panel.SelectTheme("dark");
         else
-            themes.Apply(store.Value.Theme);
+            themes.Apply(store.Value);
         RenderThemes();
+        syncBackground();
+        syncCards();
         status.Text = "主题已重新加载。";
     }
+
+    private FrameworkElement BuildHotKey()
+    {
+        var section = Ui.Stack();
+        section.Children.Add(Ui.Text("展开快捷键", 14, true));
+        var hint = Ui.Note("");
+        var capture = new TextBox
+        {
+            IsReadOnly = true, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        AutomationProperties.SetName(capture, "输入展开快捷键组合");
+        var clear = new Button();
+        Ui.SetCaption(clear, "清除");
+        clear.Click += (_, _) =>
+        {
+            panel.SetOpenHotKey(null);
+            Update();
+            hint.Text = "展开快捷键已关闭。";
+        };
+        Ui.Gap(section, 5);
+        section.Children.Add(Ui.Split(capture, clear));
+        section.Children.Add(hint);
+        capture.PreviewKeyDown += (_, args) =>
+        {
+            var key = args.Key == Key.System ? args.SystemKey : args.Key;
+            if (key is Key.Tab or Key.Escape)
+                return;
+
+            args.Handled = true;
+            if (args.IsRepeat || key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
+                or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin)
+                return;
+
+            var chord = new PanelHotKey((HotKeyModifiers)Keyboard.Modifiers, (uint)KeyInterop.VirtualKeyFromKey(key));
+            if (!chord.IsValid)
+            {
+                hint.Text = "请用 Ctrl、Alt 或 Win 搭配字母、数字、空格、方向键或功能键。";
+                return;
+            }
+
+            if (!panel.SetOpenHotKey(chord))
+            {
+                hint.Text = $"{chord.Display()} 已被占用或为系统保留，请换一个组合。";
+                return;
+            }
+
+            Update();
+            hint.Text = "已设置。按此快捷键可展开面板。";
+        };
+        Update();
+        return section;
+
+        void Update()
+        {
+            var current = store.Value.OpenHotKey;
+            capture.Text = current?.Display() ?? "点击这里，然后按键";
+            clear.IsEnabled = current is not null;
+            hint.Text = current is not null && !panel.HasOpenHotKey
+                ? "已保存的快捷键当前无法注册，请重新设置。"
+                : "按下组合键后立即生效。";
+        }
+    }
+
+    private (FrameworkElement View, Action Sync) BuildAppearance(string title, bool cards)
+    {
+        var section = Ui.Stack();
+        section.Children.Add(Ui.Text(title, 14, true));
+        Ui.Gap(section, 5);
+        var hex = new TextBox { MaxLength = 7, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(hex, title + "颜色");
+        var pick = Ui.Button("选颜色", PickColor);
+        section.Children.Add(Ui.Split(hex, pick));
+        Ui.Gap(section, 5);
+        var opacity = new Slider { TickFrequency = 1, IsSnapToTickEnabled = true };
+        AutomationProperties.SetName(opacity, title + "不透明度");
+        var percentage = Ui.Text("", 12, muted: true);
+        opacity.ValueChanged += (_, args) => percentage.Text = $"不透明度 {args.NewValue:0}%";
+        section.Children.Add(Ui.Split(opacity, percentage));
+        Ui.Gap(section, 5);
+        var feedback = Ui.Note("");
+        feedback.Visibility = Visibility.Collapsed;
+        section.Children.Add(Ui.Buttons(Ui.Button("应用", Apply, true), Ui.Button("恢复主题默认", Reset)));
+        section.Children.Add(feedback);
+        Sync();
+        return (Ui.Box(section), Sync);
+
+        void Sync()
+        {
+            var selected = themes.Layer(store.Value, cards);
+            hex.Text = "#" + selected.Color[^6..];
+            opacity.Value = Math.Round(selected.Opacity * 100);
+            percentage.Text = $"不透明度 {opacity.Value:0}%";
+            feedback.Visibility = Visibility.Collapsed;
+        }
+
+        void Apply()
+        {
+            string color = hex.Text.Trim();
+            if (!LayerAppearance.IsRgb(color))
+            {
+                feedback.Text = "请输入 #RRGGBB 格式的颜色，或点击选颜色。";
+                feedback.Visibility = Visibility.Visible;
+                return;
+            }
+
+            var current = themes.Layer(store.Value, cards);
+            var saved = cards ? store.Value.CardAppearance : store.Value.BackgroundAppearance;
+            string? newColor = color.Equals("#" + current.Color[^6..], StringComparison.OrdinalIgnoreCase)
+                ? saved?.Color : color.ToUpperInvariant();
+            double? newOpacity = opacity.Value == Math.Round(current.Opacity * 100)
+                ? saved?.Opacity : opacity.Value / 100;
+            panel.SetAppearance(cards, new LayerAppearance(newColor, newOpacity));
+            Sync();
+        }
+
+        void Reset()
+        {
+            panel.SetAppearance(cards, null);
+            Sync();
+        }
+
+        void PickColor()
+        {
+            using var picker = new Forms.ColorDialog
+            {
+                FullOpen = true,
+                Color = LayerAppearance.IsRgb(hex.Text) ? System.Drawing.ColorTranslator.FromHtml(hex.Text) : System.Drawing.Color.White,
+            };
+            if (picker.ShowDialog(new DialogOwner(new WindowInteropHelper(this).Handle)) == Forms.DialogResult.OK)
+                hex.Text = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}";
+        }
+    }
+
+    private sealed record DialogOwner(nint Handle) : Forms.IWin32Window;
 
     private void OpenThemes()
     {

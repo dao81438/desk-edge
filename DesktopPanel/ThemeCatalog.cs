@@ -46,13 +46,26 @@ internal sealed class ThemeCatalog
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
 
-    public void Apply(string? id)
+    private ThemeDefinition Resolve(string? id) =>
+        id is not null && themes.TryGetValue(id, out var selected) ? selected : themes["dark"];
+
+    public (string Color, double Opacity) Layer(Preferences preferences, bool cards)
     {
-        var theme = id is not null && themes.TryGetValue(id, out var selected) ? selected : themes["dark"];
+        var theme = Resolve(preferences.Theme);
+        var appearance = cards ? preferences.CardAppearance : preferences.BackgroundAppearance;
+        return (appearance?.Color ?? (cards ? theme.Card : theme.Surface),
+            appearance?.Opacity ?? Math.Clamp(cards ? theme.CardOpacity : theme.Opacity, 0, 1));
+    }
+
+    public void Apply(Preferences preferences)
+    {
+        var theme = Resolve(preferences.Theme);
+        var background = Layer(preferences, false);
+        var cards = Layer(preferences, true);
         var resources = Application.Current.Resources;
-        resources["Surface"] = Brush(theme.Surface, Math.Clamp(theme.Opacity, 0.2, 1));
+        resources["Surface"] = Brush(background.Color, background.Opacity);
         resources["SettingsSurface"] = Brush(theme.Surface);
-        resources["Card"] = Brush(theme.Card, Math.Clamp(theme.CardOpacity, 0, 1));
+        resources["Card"] = Brush(cards.Color, cards.Opacity);
         resources["Border"] = Brush(theme.Border);
         resources["Ink"] = Brush(theme.Text);
         resources["Muted"] = Brush(theme.Muted);

@@ -19,13 +19,35 @@ Equal(Edge.Right, Positioning.Capture(monitor, Frame(-110, 220, 240, 720), true,
 Equal(Edge.Floating, Positioning.Capture(monitor, Frame(-1000, 220, -650, 720), true, false).Edge, "dragging away restores floating");
 Equal(new Placement("", Edge.Right, 1, 0), new Placement(null!, (Edge)42, double.NaN, -0.5).Normalized(), "normalize malformed position");
 
+var handle = Frame(-40, 100, 0, 180);
+Equal(true, Positioning.RevealHandle(Edge.Right, handle, new() { X = -1, Y = 120 }, 5, false), "right edge shows the handle");
+Equal(false, Positioning.RevealHandle(Edge.Right, handle, new() { X = -20, Y = 120 }, 5, false), "hidden handle only reacts at the edge");
+Equal(true, Positioning.RevealHandle(Edge.Right, handle, new() { X = -20, Y = 120 }, 5, true), "revealed handle stays visible under the pointer");
+Equal(false, Positioning.RevealHandle(Edge.Right, handle, new() { X = -1, Y = 180 }, 5, true), "leaving the handle hides it");
+Equal(true, Positioning.RevealHandle(Edge.Left, handle, new() { X = -40, Y = 120 }, 5, false), "left edge trigger");
+Equal(true, Positioning.RevealHandle(Edge.Top, handle, new() { X = -20, Y = 100 }, 5, false), "top edge trigger");
+Equal(true, Positioning.RevealHandle(Edge.Bottom, handle, new() { X = -20, Y = 179 }, 5, false), "bottom edge trigger");
+
+var hotKey = new PanelHotKey(HotKeyModifiers.Control | HotKeyModifiers.Alt, 0x20);
+Equal(true, hotKey.IsValid, "Ctrl+Alt+Space is a supported shortcut");
+Equal("Ctrl + Alt + 空格", hotKey.Display(), "shortcut display");
+Equal(false, new PanelHotKey(HotKeyModifiers.Shift, 0x41).IsValid, "Shift plus a typing key requires another modifier");
+Equal(false, new PanelHotKey(HotKeyModifiers.Control, 0x10).IsValid, "modifier keys cannot trigger the shortcut");
+Equal(new LayerAppearance("#ABCDEF", 1), new LayerAppearance("#abcdef", 1.5).Normalized(), "custom layer is normalized");
+Equal(new LayerAppearance(null, 0), new LayerAppearance("wrong", 0).Normalized(), "invalid color falls back without losing zero opacity");
+
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {
     var store = new PreferencesStore(temp);
     Equal("dark", store.Value.Theme, "default theme");
     Equal(true, store.Value.HiddenCards.SetEquals(["device"]), "default cards");
+    Equal<PanelHotKey?>(null, store.Value.OpenHotKey, "shortcut is opt-in");
+    Equal<LayerAppearance?>(null, store.Value.BackgroundAppearance, "legacy settings use the theme background");
     store.Value.Theme = "light";
+    store.Value.OpenHotKey = hotKey;
+    store.Value.BackgroundAppearance = new LayerAppearance("#334455", 0.68);
+    store.Value.CardAppearance = new LayerAppearance("#223344", 0);
     store.Value.Placement = new Placement("secondary", Edge.Bottom, 0.8, 0.9);
     store.Value.Collapsed = true;
     store.Value.Locked = true;
@@ -35,6 +57,9 @@ try
     Equal(true, store.Save(), "write configuration");
     var loaded = new PreferencesStore(temp).Value;
     Equal("light", loaded.Theme, "theme round trip");
+    Equal(hotKey, loaded.OpenHotKey, "hotkey round trip");
+    Equal(store.Value.BackgroundAppearance, loaded.BackgroundAppearance, "background styling round trip");
+    Equal(store.Value.CardAppearance, loaded.CardAppearance, "card styling and zero opacity round trip");
     Equal(store.Value.Placement, loaded.Placement, "position round trip");
     Equal(true, loaded.Collapsed && loaded.Locked, "collapsed and locked round trip");
     Equal(true, loaded.CardOrder.SequenceEqual(store.Value.CardOrder), "ordering round trip");
@@ -74,7 +99,7 @@ var custom = JsonSerializer.Deserialize<ThemeDefinition>(JsonSerializer.Serializ
 }));
 Equal(true, custom?.IsValid() ?? false, "custom theme uses the same schema");
 Equal(false, (light with { Accent = "#wrong" }).IsValid(), "malformed theme is rejected");
-Console.WriteLine("Panel checks passed: placement, snapping, settings, shortcuts, themes and Wi-Fi struct layouts.");
+Console.WriteLine("Panel checks passed: placement, hover, global shortcut settings, appearance, shortcuts, themes and Wi-Fi struct layouts.");
 
 static ThemeDefinition ReadTheme(string name)
 {

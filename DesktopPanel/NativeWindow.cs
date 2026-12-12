@@ -7,6 +7,7 @@ namespace DesktopPanel;
 
 internal static class NativeWindow
 {
+    public const int HotKeyMessage = 0x0312;
     public const int MouseActivate = 0x0021;
     public const int NoActivate = 3;
     public const int DisplayChange = 0x007E;
@@ -70,6 +71,17 @@ internal static class NativeWindow
         return point;
     }
 
+    public static bool RegisterHotKey(nint hwnd, int id, PanelHotKey hotKey) =>
+        RegisterHotKey(hwnd, id, (uint)hotKey.Modifiers | 0x4000u, hotKey.Key);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool UnregisterHotKey(nint hwnd, int id);
+
     public static bool LeftButtonDown() => (GetAsyncKeyState(GetSystemMetrics(23) != 0 ? 2 : 1) & 0x8000) != 0;
 
     public static Rect Bounds(nint hwnd)
@@ -118,6 +130,20 @@ internal static class NativeWindow
 
 internal static class Positioning
 {
+    public static bool RevealHandle(Edge edge, NativeWindow.Rect frame, NativeWindow.Point pointer,
+        int thickness, bool revealed)
+    {
+        if (pointer.X < frame.Left || pointer.X >= frame.Right || pointer.Y < frame.Top || pointer.Y >= frame.Bottom)
+            return false;
+        return revealed || edge switch
+        {
+            Edge.Left => pointer.X - frame.Left < thickness,
+            Edge.Top => pointer.Y - frame.Top < thickness,
+            Edge.Bottom => frame.Bottom - pointer.Y <= thickness,
+            _ => frame.Right - pointer.X <= thickness,
+        };
+    }
+
     public static (int X, int Y) Locate(Placement state, NativeWindow.Rect work, int width, int height)
     {
         int freeX = Math.Max(0, work.Width - width);
