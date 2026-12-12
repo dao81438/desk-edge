@@ -5,10 +5,13 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using Forms = System.Windows.Forms;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 
 namespace DesktopPanel;
 
@@ -37,19 +40,28 @@ internal sealed class SettingsWindow : Window
         FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI");
         Owner = panel;
         ShowInTaskbar = false;
-        Width = 565;
-        Height = 640;
-        MinWidth = 475;
-        MinHeight = 410;
+        WindowStyle = WindowStyle.None;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        ResizeMode = ResizeMode.CanResize;
+        Width = 632;
+        Height = 630;
+        MinWidth = 520;
+        MinHeight = 420;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         SourceInitialized += (_, _) => NativeWindow.Configure(new WindowInteropHelper(this).Handle, false);
-        SetResourceReference(BackgroundProperty, "SettingsSurface");
+        Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("/DesktopPanel;component/SettingsChrome.xaml", UriKind.Relative),
+        });
+        var buttonStyle = new Style(typeof(Button), (Style)Application.Current.FindResource(typeof(Button)));
+        buttonStyle.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("SettingsField")));
+        Resources[typeof(Button)] = buttonStyle;
 
-        var layout = new DockPanel();
-        layout.Margin = new Thickness(20, 16, 20, 16);
+        var layout = new DockPanel { Margin = new Thickness(22, 16, 22, 16) };
         var header = Ui.Stack();
-        header.Children.Add(Ui.Text("面板设置", 23, true));
-        Ui.Gap(header, 12);
+        header.Children.Add(BuildTitleBar());
+        AddDivider(header, 13, 12);
         DockPanel.SetDock(header, Dock.Top);
         layout.Children.Add(header);
 
@@ -58,38 +70,43 @@ internal sealed class SettingsWindow : Window
         Ui.Gap(appearance);
         themeRows = Ui.Stack();
         appearance.Children.Add(themeRows);
-        appearance.Children.Add(Ui.Buttons(Ui.Button("打开主题文件夹", OpenThemes), Ui.Button("重新加载主题", ReloadThemes)));
-        Ui.Gap(appearance, 17);
+        Ui.Gap(appearance, 12);
         appearance.Children.Add(BuildTypeface());
         appearance.Children.Add(Ui.Text("配色与透明度", 16, true));
         Ui.Gap(appearance);
         var background = BuildAppearance("面板背景", AppearanceLayer.Background);
         syncBackground = background.Sync;
-        appearance.Children.Add(background.View);
+        var tones = Ui.Stack();
+        tones.Children.Add(background.View);
+        AddDivider(tones, 4, 4);
         var components = BuildAppearance("组件卡片", AppearanceLayer.Cards);
         syncCards = components.Sync;
-        appearance.Children.Add(components.View);
+        tones.Children.Add(components.View);
+        AddDivider(tones, 4, 4);
         var marker = BuildAppearance("贴边位置提示", AppearanceLayer.EdgeMarker);
         syncEdgeMarker = marker.Sync;
-        appearance.Children.Add(marker.View);
+        tones.Children.Add(marker.View);
+        appearance.Children.Add(SettingsBox(tones, false));
 
         var window = Ui.Stack();
         window.Children.Add(Ui.Text("位置与显示", 16, true));
         Ui.Gap(window);
         var general = Ui.Stack();
         snap = AddToggle(general, "贴边吸附", UpdateWindow);
+        AddDivider(general, 0, 0);
         locked = AddToggle(general, "锁定位置", UpdateWindow);
+        AddDivider(general, 0, 0);
         pinned = AddToggle(general, "始终置顶", UpdateWindow);
-        window.Children.Add(Ui.Box(general));
-        window.Children.Add(Ui.Box(BuildHotKey()));
-        window.Children.Add(Ui.Box(BuildAutoHide()));
-        window.Children.Add(Ui.Box(BuildAutoStart()));
+        window.Children.Add(SettingsBox(general));
+        window.Children.Add(SettingsBox(BuildHotKey()));
+        window.Children.Add(SettingsBox(BuildAutoHide()));
+        window.Children.Add(SettingsBox(BuildAutoStart()));
 
         var modules = Ui.Stack();
         modules.Children.Add(Ui.Text("模块顺序与显示", 16, true));
         Ui.Gap(modules);
         cardRows = Ui.Stack();
-        modules.Children.Add(cardRows);
+        modules.Children.Add(SettingsBox(cardRows, false));
 
         status = Ui.Note("");
         DockPanel.SetDock(status, Dock.Bottom);
@@ -99,15 +116,16 @@ internal sealed class SettingsWindow : Window
         Button[] tabButtons = new Button[3];
         FrameworkElement[] pages = [appearance, window, modules];
         string[] titles = ["外观", "窗口", "模块"];
+        string[] icons = ["\uE70F", "\uE737", "\uE80A"];
         for (int i = 0; i < titles.Length; i++)
         {
             int page = i;
-            tabButtons[i] = Ui.Button(titles[i], () => ShowPage(page));
+            tabButtons[i] = ButtonWithIcon(icons[i], titles[i], () => ShowPage(page));
             tabButtons[i].MinWidth = 79;
         }
         header.Children.Add(Ui.Buttons(tabButtons));
-        Ui.Gap(header, 16);
-        Content = layout;
+        AddDivider(header, 11, 10);
+        Content = BuildFrame(layout);
         ShowPage(0);
 
         void ShowPage(int index)
@@ -116,11 +134,99 @@ internal sealed class SettingsWindow : Window
             scroll.ScrollToTop();
             status.Text = "";
             for (int i = 0; i < tabButtons.Length; i++)
-                Ui.SetButtonTheme(tabButtons[i], i == index);
+            {
+                tabButtons[i].SetResourceReference(Control.BackgroundProperty, i == index ? "Accent" : "SettingsField");
+                tabButtons[i].SetResourceReference(Control.ForegroundProperty, i == index ? "AccentInk" : "Ink");
+            }
         }
         SyncWindowOptions();
         RenderThemes();
         RenderCards();
+    }
+
+    private FrameworkElement BuildFrame(UIElement content)
+    {
+        var frame = new Grid { Margin = new Thickness(10, 7, 10, 13) };
+        var shadow = new Border
+        {
+            Background = Brushes.Black, CornerRadius = new CornerRadius(20), IsHitTestVisible = false,
+            Effect = new DropShadowEffect { Color = Colors.Black, Opacity = 0.30, BlurRadius = 16, ShadowDepth = 5, Direction = 270 },
+        };
+        frame.Children.Add(shadow);
+        var shell = new Border { CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(1), Child = content };
+        shell.SetResourceReference(Border.BackgroundProperty, "SettingsWindowSurface");
+        shell.SetResourceReference(Border.BorderBrushProperty, "Border");
+        frame.Children.Add(shell);
+
+        var grip = new Thumb
+        {
+            Width = 19, Height = 19, HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 3, 3),
+            Style = (Style)FindResource("SettingsResizeGrip"),
+        };
+        AutomationProperties.SetName(grip, "调整设置窗口大小");
+        NativeWindow.Point origin = default;
+        double width = 0, height = 0, scaleX = 1, scaleY = 1;
+        grip.DragStarted += (_, _) =>
+        {
+            origin = NativeWindow.Cursor();
+            (width, height) = (ActualWidth, ActualHeight);
+            var dpi = VisualTreeHelper.GetDpi(this);
+            (scaleX, scaleY) = (dpi.DpiScaleX, dpi.DpiScaleY);
+        };
+        grip.DragDelta += (_, _) =>
+        {
+            var cursor = NativeWindow.Cursor();
+            Width = Math.Clamp(width + (cursor.X - origin.X) / scaleX, MinWidth, MaxWidth);
+            Height = Math.Clamp(height + (cursor.Y - origin.Y) / scaleY, MinHeight, MaxHeight);
+        };
+        frame.Children.Add(grip);
+        return frame;
+    }
+
+    private FrameworkElement BuildTitleBar()
+    {
+        using var stream = typeof(SettingsWindow).Assembly.GetManifestResourceStream("DesktopPanel.AppIcon")!;
+        var decoder = new IconBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        var appIcon = new Image { Width = 29, Height = 29, Source = decoder.Frames.MinBy(frame => Math.Abs(frame.PixelWidth - 32)) };
+        var title = Ui.Buttons(appIcon, Ui.Text("面板设置", 19, true));
+        var dragArea = new Border { Child = title, Background = Brushes.Transparent, MinHeight = 39 };
+        dragArea.MouseLeftButtonDown += (_, args) =>
+        {
+            if (args.ButtonState == MouseButtonState.Pressed)
+            {
+                DragMove();
+                args.Handled = true;
+            }
+        };
+        var minimize = Ui.IconButton("\uE921", "最小化设置窗口", () => WindowState = WindowState.Minimized);
+        var close = Ui.IconButton("\uE8BB", "关闭设置窗口", Close);
+        return Ui.Split(dragArea, Ui.Buttons(minimize, close));
+    }
+
+    private static Button ButtonWithIcon(string glyph, string name, Action click)
+    {
+        var button = Ui.Button(name, click);
+        var icon = Ui.Icon(glyph, 13);
+        var label = Ui.Text(name, 12, true);
+        icon.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = button });
+        label.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = button });
+        button.Content = Ui.Buttons(icon, label);
+        return button;
+    }
+
+    private static Border SettingsBox(UIElement child, bool spaced = true)
+    {
+        var box = Ui.Box(child, spaced);
+        box.SetResourceReference(Border.BackgroundProperty, "SettingsCard");
+        return box;
+    }
+
+    private static void AddDivider(Panel parent, double top, double bottom)
+    {
+        var divider = new Border { Height = 1, Margin = new Thickness(0, top, 0, bottom) };
+        divider.SetResourceReference(Border.BackgroundProperty, "SettingsDivider");
+        parent.Children.Add(divider);
     }
 
     public void SyncWindowOptions()
@@ -144,11 +250,11 @@ internal sealed class SettingsWindow : Window
         var choices = themes.Choices.ToArray();
         string current = choices.Any(choice => choice.Key == store.Value.Theme) ? store.Value.Theme : "dark";
         var defaults = Ui.Buttons();
-        defaults.Margin = new Thickness(0, 0, 0, 8);
+        defaults.Margin = new Thickness(0, 0, 0, 0);
         foreach (var choice in choices)
         {
             bool active = current == choice.Key;
-            var option = Ui.Button(choice.Name + (active ? "  ✓" : ""), () =>
+            var option = Ui.Button(choice.Name, () =>
             {
                 panel.SelectTheme(choice.Key);
                 RenderThemes();
@@ -156,6 +262,8 @@ internal sealed class SettingsWindow : Window
                 syncCards();
                 syncEdgeMarker();
             }, active);
+            if (active)
+                AutomationProperties.SetItemStatus(option, "当前主题");
             if (choice.Key is "dark" or "light")
             {
                 if (defaults.Children.Count > 0)
@@ -169,7 +277,11 @@ internal sealed class SettingsWindow : Window
                 themeRows.Children.Add(option);
             }
         }
-        themeRows.Children.Insert(0, defaults);
+        var tools = Ui.Buttons(ButtonWithIcon("\uE8B7", "打开主题文件夹", OpenThemes),
+            ButtonWithIcon("\uE72C", "重新加载", ReloadThemes));
+        var header = Ui.Split(defaults, tools);
+        header.Margin = new Thickness(0, 0, 0, 8);
+        themeRows.Children.Insert(0, header);
     }
 
     private void ReloadThemes()
@@ -194,25 +306,28 @@ internal sealed class SettingsWindow : Window
         Ui.Gap(body);
         string[] families = Fonts.SystemFontFamilies.Select(font => font.Source).Distinct()
             .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase).Prepend(systemDefault).ToArray();
-        var font = new ComboBox { ItemsSource = families, MinHeight = 31 };
-        var size = new TextBox { Width = 58, MaxLength = 2, MinHeight = 30 };
-        var color = new TextBox { Width = 110, MaxLength = 7, MinHeight = 30 };
+        var font = new ComboBox { ItemsSource = families, MinHeight = 32 };
+        var size = new TextBox { MaxLength = 2 };
+        var color = new TextBox { MaxLength = 7 };
         AutomationProperties.SetName(font, "面板字体系列");
         AutomationProperties.SetName(size, "面板基础字号");
         AutomationProperties.SetName(color, "面板文字颜色");
-        body.Children.Add(Ui.Split(Ui.Text("字体"), font));
-        Ui.Gap(body, 6);
-        body.Children.Add(Ui.Buttons(Ui.Text("字号"), size, Ui.Text("颜色"), color, Ui.Button("选颜色", PickColor)));
+        var fields = new Grid();
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2.3, GridUnitType.Star) });
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
+        AddFontField("字体", font, 0);
+        AddFontField("字号", size, 1);
+        AddFontField("文字颜色", ColorField(color, "面板文字颜色", () => ((SolidColorBrush)FindResource("Ink")).Color), 2);
+        body.Children.Add(fields);
         Ui.Gap(body, 8);
-        var preview = Ui.Note("桌面控制 · 18:42 · 今日备注");
-        preview.HorizontalAlignment = HorizontalAlignment.Left;
-        body.Children.Add(preview);
-        body.Children.Add(Ui.Buttons(Ui.Button("应用字体", Apply, true), Ui.Button("恢复默认", Reset)));
+        var preview = Ui.Text("桌面控制 · 18:42", 15, true);
+        body.Children.Add(Ui.Split(preview, Ui.Buttons(Ui.Button("恢复默认", Reset), Ui.Button("应用字体", Apply, true))));
         Sync();
         size.TextChanged += (_, _) => UpdatePreview();
         color.TextChanged += (_, _) => UpdatePreview();
         font.SelectionChanged += (_, _) => UpdatePreview();
-        return Ui.Box(body);
+        return SettingsBox(body);
 
         void Sync()
         {
@@ -236,15 +351,16 @@ internal sealed class SettingsWindow : Window
                 preview.SetResourceReference(TextBlock.ForegroundProperty, "Ink");
         }
 
-        void PickColor()
+        void AddFontField(string caption, UIElement control, int column)
         {
-            using var picker = new Forms.ColorDialog
-            {
-                FullOpen = true,
-                Color = LayerAppearance.IsRgb(color.Text) ? System.Drawing.ColorTranslator.FromHtml(color.Text) : System.Drawing.Color.White,
-            };
-            if (picker.ShowDialog(new DialogOwner(new WindowInteropHelper(this).Handle)) == Forms.DialogResult.OK)
-                color.Text = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}";
+            var field = Ui.Stack();
+            if (column > 0)
+                field.Margin = new Thickness(8, 0, 0, 0);
+            field.Children.Add(Ui.Text(caption, 11, muted: true));
+            Ui.Gap(field, 4);
+            field.Children.Add(control);
+            Grid.SetColumn(field, column);
+            fields.Children.Add(field);
         }
 
         void Apply()
@@ -281,11 +397,11 @@ internal sealed class SettingsWindow : Window
             Width = 66, MaxLength = 4, MinHeight = 30, VerticalContentAlignment = VerticalAlignment.Center,
         };
         AutomationProperties.SetName(seconds, "自动收起等待秒数");
-        var feedback = Ui.Note($"等待 {AutoHideDuration.MinimumSeconds}–{AutoHideDuration.MaximumSeconds} 秒。");
+        var range = Ui.Text($"{AutoHideDuration.MinimumSeconds}–{AutoHideDuration.MaximumSeconds} 秒", 11, muted: true);
         var save = Ui.Button("保存时长", SaveDuration);
         var row = Ui.Buttons(seconds, Ui.Text("秒"), save);
-        section.Children.Add(row);
-        section.Children.Add(feedback);
+        Ui.Gap(section, 6);
+        section.Children.Add(Ui.Split(row, range));
         enabled.Click += (_, _) => panel.UpdateAutoHide(enabled.IsChecked == true, store.Value.AutoHideSeconds);
         seconds.KeyDown += (_, args) =>
         {
@@ -301,12 +417,12 @@ internal sealed class SettingsWindow : Window
         {
             if (!int.TryParse(seconds.Text, out int value) || !AutoHideDuration.IsValid(value))
             {
-                feedback.Text = $"请输入 {AutoHideDuration.MinimumSeconds} 到 {AutoHideDuration.MaximumSeconds} 之间的秒数。";
+                status.Text = $"请输入 {AutoHideDuration.MinimumSeconds} 到 {AutoHideDuration.MaximumSeconds} 之间的秒数。";
                 return;
             }
             panel.UpdateAutoHide(enabled.IsChecked == true, value);
             seconds.Text = value.ToString();
-            feedback.Text = $"已保存等待时长：{value} 秒。";
+            status.Text = $"已保存等待时长：{value} 秒。";
         }
     }
 
@@ -347,7 +463,7 @@ internal sealed class SettingsWindow : Window
     private FrameworkElement BuildHotKey()
     {
         var section = Ui.Stack();
-        section.Children.Add(Ui.Text("展开快捷键", 14, true));
+        var title = Ui.Text("展开快捷键", 14, true);
         var hint = Ui.Note("");
         var capture = new TextBox
         {
@@ -362,8 +478,8 @@ internal sealed class SettingsWindow : Window
             Update();
             hint.Text = "展开快捷键已关闭。";
         };
-        Ui.Gap(section, 5);
-        section.Children.Add(Ui.Split(capture, clear));
+        capture.Width = 206;
+        section.Children.Add(Ui.Split(title, Ui.Buttons(capture, clear)));
         section.Children.Add(hint);
         capture.PreviewKeyDown += (_, args) =>
         {
@@ -402,48 +518,57 @@ internal sealed class SettingsWindow : Window
             clear.IsEnabled = current is not null;
             hint.Text = current is not null && !panel.HasOpenHotKey
                 ? "已保存的快捷键当前无法注册，请重新设置。"
-                : "按下组合键后立即生效。";
+                : "";
         }
     }
 
     private (FrameworkElement View, Action Sync) BuildAppearance(string title, AppearanceLayer layer)
     {
         var section = Ui.Stack();
-        section.Children.Add(Ui.Text(title, 14, true));
-        Ui.Gap(section, 5);
+        UIElement label = Ui.Text(title, 13, true);
         if (layer == AppearanceLayer.EdgeMarker)
         {
-            var sample = new Border { Width = 28, Height = 4, CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Center };
+            var sample = new Border { Width = 19, Height = 3, CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Center };
             sample.SetResourceReference(Border.BackgroundProperty, "EdgeMarker");
-            section.Children.Add(Ui.Buttons(Ui.Text("预览", 12, muted: true), sample));
-            Ui.Gap(section, 6);
+            label = Ui.Buttons(label, sample);
         }
-        var hex = new TextBox { MaxLength = 7, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center };
+        var hex = new TextBox { MaxLength = 7 };
         AutomationProperties.SetName(hex, title + "颜色");
-        var pick = Ui.Button("选颜色", PickColor);
-        section.Children.Add(Ui.Split(hex, pick));
-        Ui.Gap(section, 5);
+        var colorField = ColorField(hex, title + "颜色",
+            () => (Color)ColorConverter.ConvertFromString(themes.Layer(store.Value, layer).Color));
         var opacity = new Slider { TickFrequency = 1, IsSnapToTickEnabled = true };
         AutomationProperties.SetName(opacity, title + "不透明度");
         var percentage = Ui.Text("", 12, muted: true);
-        opacity.ValueChanged += (_, args) => percentage.Text = $"不透明度 {args.NewValue:0}%";
-        section.Children.Add(Ui.Split(opacity, percentage));
-        Ui.Gap(section, 5);
+        opacity.ValueChanged += (_, args) => percentage.Text = $"{args.NewValue:0}%";
         var feedback = Ui.Note("");
         feedback.Visibility = Visibility.Collapsed;
         var apply = Ui.Button("应用", Apply, true);
         AutomationProperties.SetName(apply, title + "应用");
-        section.Children.Add(Ui.Buttons(apply, Ui.Button(layer == AppearanceLayer.EdgeMarker ? "恢复默认" : "恢复主题默认", Reset)));
+        var reset = Ui.Button("恢复", Reset);
+        reset.ToolTip = "恢复默认值";
+        AutomationProperties.SetName(reset, title + "恢复默认");
+        var row = new Grid { MinHeight = 36 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(111) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(118) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var adjustment = Ui.Split(opacity, percentage);
+        adjustment.Margin = new Thickness(9, 0, 9, 0);
+        AddAt(row, label, 0);
+        AddAt(row, colorField, 1);
+        AddAt(row, adjustment, 2);
+        AddAt(row, Ui.Buttons(reset, apply), 3);
+        section.Children.Add(row);
         section.Children.Add(feedback);
         Sync();
-        return (Ui.Box(section), Sync);
+        return (section, Sync);
 
         void Sync()
         {
             var selected = themes.Layer(store.Value, layer);
             hex.Text = "#" + selected.Color[^6..];
             opacity.Value = Math.Round(selected.Opacity * 100);
-            percentage.Text = $"不透明度 {opacity.Value:0}%";
+            percentage.Text = $"{opacity.Value:0}%";
             feedback.Visibility = Visibility.Collapsed;
         }
 
@@ -473,19 +598,93 @@ internal sealed class SettingsWindow : Window
             Sync();
         }
 
-        void PickColor()
-        {
-            using var picker = new Forms.ColorDialog
-            {
-                FullOpen = true,
-                Color = LayerAppearance.IsRgb(hex.Text) ? System.Drawing.ColorTranslator.FromHtml(hex.Text) : System.Drawing.Color.White,
-            };
-            if (picker.ShowDialog(new DialogOwner(new WindowInteropHelper(this).Handle)) == Forms.DialogResult.OK)
-                hex.Text = $"#{picker.Color.R:X2}{picker.Color.G:X2}{picker.Color.B:X2}";
-        }
     }
 
-    private sealed record DialogOwner(nint Handle) : Forms.IWin32Window;
+    private static void AddAt(Grid grid, UIElement element, int column)
+    {
+        Grid.SetColumn(element, column);
+        grid.Children.Add(element);
+    }
+
+    private static FrameworkElement ColorField(TextBox hex, string caption, Func<Color> fallback)
+    {
+        var host = new DockPanel();
+        var sample = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1) };
+        sample.SetResourceReference(Border.BorderBrushProperty, "Border");
+        var swatch = new Button { Width = 29, MinHeight = 32, Padding = new Thickness(4), Content = sample, ToolTip = "选颜色" };
+        AutomationProperties.SetName(swatch, caption + "选择");
+        DockPanel.SetDock(swatch, Dock.Left);
+        swatch.Margin = new Thickness(0, 0, 4, 0);
+        host.Children.Add(swatch);
+        host.Children.Add(hex);
+
+        var popup = new Popup { PlacementTarget = swatch, Placement = PlacementMode.Bottom, AllowsTransparency = true, StaysOpen = false };
+        var palette = Ui.Stack(2);
+        palette.Width = 238;
+        var preview = new Border { Height = 24, CornerRadius = new CornerRadius(6) };
+        palette.Children.Add(preview);
+        Ui.Gap(palette, 7);
+        Slider red = AddChannel("红");
+        Slider green = AddChannel("绿");
+        Slider blue = AddChannel("蓝");
+        Ui.Gap(palette, 8);
+        palette.Children.Add(Ui.Buttons(Ui.Button("取消", () => popup.IsOpen = false), Ui.Button("选用颜色", () =>
+        {
+            hex.Text = $"#{(byte)red.Value:X2}{(byte)green.Value:X2}{(byte)blue.Value:X2}";
+            popup.IsOpen = false;
+        }, true)));
+        var popupBody = new Border
+        {
+            Child = palette, Padding = new Thickness(11), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
+        };
+        popupBody.SetResourceReference(Border.BackgroundProperty, "SettingsSurface");
+        popupBody.SetResourceReference(Border.BorderBrushProperty, "Border");
+        popup.Child = popupBody;
+        popup.Opened += (_, _) => red.Focus();
+        popupBody.PreviewKeyDown += (_, args) =>
+        {
+            if (args.Key != Key.Escape)
+                return;
+            popup.IsOpen = false;
+            swatch.Focus();
+            args.Handled = true;
+        };
+        host.Children.Insert(0, popup);
+
+        swatch.Click += (_, _) =>
+        {
+            var color = Current();
+            red.Value = color.R;
+            green.Value = color.G;
+            blue.Value = color.B;
+            UpdatePreview();
+            popup.IsOpen = true;
+        };
+        foreach (var slider in new[] { red, green, blue })
+            slider.ValueChanged += (_, _) => UpdatePreview();
+        hex.TextChanged += (_, _) => sample.Background = new SolidColorBrush(Current());
+        sample.Background = new SolidColorBrush(Current());
+        return host;
+
+        Color Current() => LayerAppearance.IsRgb(hex.Text.Trim())
+            ? (Color)ColorConverter.ConvertFromString(hex.Text.Trim()) : fallback();
+
+        void UpdatePreview() => preview.Background = new SolidColorBrush(Color.FromRgb((byte)red.Value, (byte)green.Value, (byte)blue.Value));
+
+        Slider AddChannel(string name)
+        {
+            var label = Ui.Text(name, 12);
+            label.Width = 21;
+            var slider = new Slider { Maximum = 255, TickFrequency = 1, IsSnapToTickEnabled = true };
+            AutomationProperties.SetName(slider, name + "色分量");
+            var row = new DockPanel();
+            DockPanel.SetDock(label, Dock.Left);
+            row.Children.Add(label);
+            row.Children.Add(slider);
+            palette.Children.Add(row);
+            return slider;
+        }
+    }
 
     private void OpenThemes()
     {
@@ -508,6 +707,13 @@ internal sealed class SettingsWindow : Window
         {
             var card = cards[index];
             var visible = Toggle(card.Title);
+            var moduleIcon = Ui.Icon(Ui.ModuleGlyph(card.Id), 15);
+            moduleIcon.HorizontalAlignment = HorizontalAlignment.Center;
+            moduleIcon.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
+            var iconBox = new Border { Child = moduleIcon, Width = 32, Height = 32, CornerRadius = new CornerRadius(8) };
+            iconBox.SetResourceReference(Border.BackgroundProperty, "SettingsAccentSoft");
+            UIElement text = card.Id == "clock" ? Ui.NameAndDetail(card.Title, "默认模块") : Ui.Text(card.Title, 13, true);
+            visible.Content = Ui.Buttons(iconBox, text);
             visible.IsChecked = !store.Value.HiddenCards.Contains(card.Id);
             visible.IsEnabled = card.Id != "clock";
             if (!visible.IsEnabled)
@@ -519,7 +725,10 @@ internal sealed class SettingsWindow : Window
             var down = Ui.IconButton("\uE70D", $"下移{card.Title}", () => Reorder(card.Id, 1));
             down.IsEnabled = index < cards.Length - 1;
             var row = Ui.Split(visible, Ui.Buttons(up, down));
-            cardRows.Children.Add(Ui.Box(row));
+            row.MinHeight = 43;
+            cardRows.Children.Add(row);
+            if (index < cards.Length - 1)
+                AddDivider(cardRows, 4, 4);
         }
     }
 

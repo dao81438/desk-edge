@@ -2,7 +2,7 @@
 
 面向 Windows 11 x64 的桌面组件。默认放在主屏幕右侧，从任务栏和 Alt+Tab 列表中隐藏。
 
-[下载 Windows 运行包](https://github.com/dao81438/test/releases) · [初版界面预览](docs/desktop-panel-preview.svg)
+[下载 Windows 运行包](https://github.com/dao81438/test/releases) · [初版界面预览](docs/desktop-panel-preview.svg) · [设置窗口设计](docs/settings-window-preview.svg)
 
 ## 使用
 
@@ -23,7 +23,7 @@
 
 ## 主题与配置
 
-面板设置分为「外观」「窗口」「模块」。在「外观 → 面板字体」可选择系统字体、文字颜色与字号。
+设置窗口随黑白主题切换，顶部可拖动，右下角可调整窗口大小。面板设置分为「外观」「窗口」「模块」。在「外观 → 面板字体」可选择系统字体、文字颜色与字号。
 
 首次启动使用黑色半透明主题，也可在面板设置中切换到白色半透明。在「配色与透明度」中可分别调整面板背景和组件卡片的颜色、不透明度，并单独恢复主题默认值。同一区域的「贴边位置提示」可调整短条的颜色和不透明度，设为 0% 可隐藏短条。位置、主题、外观、展开快捷键、播放器选择、快捷方式、模块布局、定时提醒、备忘录和日期备注保存在 `%LOCALAPPDATA%\DesktopPanel\settings.json`。
 

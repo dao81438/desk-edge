@@ -72,6 +72,12 @@ internal sealed class ThemeCatalog
         var resources = Application.Current.Resources;
         resources["Surface"] = Brush(background.Color, background.Opacity);
         resources["SettingsSurface"] = Brush(theme.Surface);
+        resources["SettingsWindowSurface"] = Brush(theme.Surface, Math.Clamp(theme.Opacity + 0.03, 0.80, 1));
+        resources["SettingsCard"] = Brush(theme.Card, Math.Clamp(theme.CardOpacity, 0, 1));
+        resources["SettingsField"] = Tint(theme.Surface, theme.Text, 0.055);
+        resources["SettingsTrack"] = Tint(theme.Surface, theme.Muted, 0.30);
+        resources["SettingsDivider"] = Tint(theme.Surface, theme.Muted, 0.22);
+        resources["SettingsAccentSoft"] = Tint(theme.Surface, theme.Accent, 0.19);
         resources["Card"] = Brush(cards.Color, cards.Opacity);
         resources["EdgeMarker"] = Brush(marker.Color, marker.Opacity);
         resources["Border"] = Brush(theme.Border);
@@ -81,6 +87,16 @@ internal sealed class ThemeCatalog
         resources["AccentInk"] = Brush(theme.AccentText);
         resources["Radius"] = new CornerRadius(Math.Clamp(theme.Radius, 0, 30));
         resources["Spacing"] = new Thickness(0, 0, 0, Math.Clamp(theme.Spacing, 4, 22));
+    }
+
+    private static SolidColorBrush Tint(string baseColor, string accentColor, double amount)
+    {
+        var surface = (Color)ColorConverter.ConvertFromString(baseColor);
+        var accent = (Color)ColorConverter.ConvertFromString(accentColor);
+        byte Mix(byte start, byte end) => (byte)Math.Round(start + (end - start) * amount);
+        var brush = new SolidColorBrush(Color.FromRgb(Mix(surface.R, accent.R), Mix(surface.G, accent.G), Mix(surface.B, accent.B)));
+        brush.Freeze();
+        return brush;
     }
 
     private static SolidColorBrush Brush(string value, double opacity = 1)

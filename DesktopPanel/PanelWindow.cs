@@ -202,12 +202,7 @@ internal sealed class PanelWindow : Window
         var tabs = Ui.Buttons(handle);
         foreach (var card in OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)))
         {
-            var glyph = card.Id switch
-            {
-                "clock" => "\uE917", "media" => "\uE8D6", "audio" => "\uE767", "shortcuts" => "\uE756",
-                "connections" => "\uE701", _ => "\uE950",
-            };
-            var button = Ui.IconButton(glyph, card.Title, () => SelectModule(card.Id), activeCard == card.Id);
+            var button = Ui.IconButton(Ui.ModuleGlyph(card.Id), card.Title, () => SelectModule(card.Id), activeCard == card.Id);
             button.Margin = new Thickness(5, 0, 0, 0);
             tabs.Children.Add(button);
         }
@@ -476,6 +471,8 @@ internal sealed class PanelWindow : Window
     {
         if (settings is not null)
         {
+            if (settings.WindowState == WindowState.Minimized)
+                settings.WindowState = WindowState.Normal;
             settings.Activate();
             return;
         }

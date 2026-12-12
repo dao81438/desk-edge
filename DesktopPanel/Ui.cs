@@ -51,6 +51,16 @@ internal static class Ui
         return icon;
     }
 
+    public static string ModuleGlyph(string id) => id switch
+    {
+        "clock" => "\uE917",
+        "media" => "\uE8D6",
+        "audio" => "\uE767",
+        "shortcuts" => "\uE756",
+        "connections" => "\uE701",
+        _ => "\uE950",
+    };
+
     public static Button Button(string caption, Action click, bool primary = false)
     {
         var button = new Button();
