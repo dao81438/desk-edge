@@ -106,6 +106,20 @@ internal static class NativeWindow
         SetWindowPos(hwnd, 0, 0, 0, 0, 0, 0x37); // Frame change, no move/size/z-order/activation
     }
 
+    public static void SetClickThrough(nint hwnd, bool enabled)
+    {
+        if (hwnd == 0)
+            return;
+        const int extendedStyle = -20;
+        const long transparent = 0x20; // A layered window with WS_EX_TRANSPARENT passes mouse input through.
+        long style = GetWindowLongPtr(hwnd, extendedStyle).ToInt64();
+        long updated = enabled ? style | transparent : style & ~transparent;
+        if (style == updated)
+            return;
+        SetWindowLongPtr(hwnd, extendedStyle, (nint)updated);
+        SetWindowPos(hwnd, 0, 0, 0, 0, 0, 0x37);
+    }
+
     public static void Move(nint hwnd, int x, int y) =>
         SetWindowPos(hwnd, 0, x, y, 0, 0, 0x215); // No size/z-order/activation/owner reordering
 

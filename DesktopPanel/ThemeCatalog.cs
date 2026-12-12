@@ -49,23 +49,31 @@ internal sealed class ThemeCatalog
     private ThemeDefinition Resolve(string? id) =>
         id is not null && themes.TryGetValue(id, out var selected) ? selected : themes["dark"];
 
-    public (string Color, double Opacity) Layer(Preferences preferences, bool cards)
+    public (string Color, double Opacity) Layer(Preferences preferences, AppearanceLayer layer)
     {
         var theme = Resolve(preferences.Theme);
-        var appearance = cards ? preferences.CardAppearance : preferences.BackgroundAppearance;
-        return (appearance?.Color ?? (cards ? theme.Card : theme.Surface),
-            appearance?.Opacity ?? Math.Clamp(cards ? theme.CardOpacity : theme.Opacity, 0, 1));
+        var defaults = layer switch
+        {
+            AppearanceLayer.Background => (theme.Surface, theme.Opacity),
+            AppearanceLayer.Cards => (theme.Card, theme.CardOpacity),
+            _ => ("#596961", 0.85),
+        };
+        var appearance = preferences.GetAppearance(layer);
+        return (appearance?.Color ?? defaults.Item1,
+            appearance?.Opacity ?? Math.Clamp(defaults.Item2, 0, 1));
     }
 
     public void Apply(Preferences preferences)
     {
         var theme = Resolve(preferences.Theme);
-        var background = Layer(preferences, false);
-        var cards = Layer(preferences, true);
+        var background = Layer(preferences, AppearanceLayer.Background);
+        var cards = Layer(preferences, AppearanceLayer.Cards);
+        var marker = Layer(preferences, AppearanceLayer.EdgeMarker);
         var resources = Application.Current.Resources;
         resources["Surface"] = Brush(background.Color, background.Opacity);
         resources["SettingsSurface"] = Brush(theme.Surface);
         resources["Card"] = Brush(cards.Color, cards.Opacity);
+        resources["EdgeMarker"] = Brush(marker.Color, marker.Opacity);
         resources["Border"] = Brush(theme.Border);
         resources["Ink"] = Brush(theme.Text);
         resources["Muted"] = Brush(theme.Muted);

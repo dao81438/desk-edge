@@ -8,6 +8,7 @@ namespace DesktopPanel;
 
 internal enum Edge { Floating, Left, Right, Top, Bottom }
 internal enum ShortcutKind { Application, Folder, Website }
+internal enum AppearanceLayer { Background, Cards, EdgeMarker }
 
 internal sealed record Placement(string Monitor = "", Edge Edge = Edge.Right, double X = 1, double Y = 0.12)
 {
@@ -119,6 +120,14 @@ internal sealed class Preferences
     public Dictionary<DateOnly, string> CalendarNotes { get; set; } = new();
     public LayerAppearance? BackgroundAppearance { get; set; }
     public LayerAppearance? CardAppearance { get; set; }
+    public LayerAppearance? EdgeMarkerAppearance { get; set; }
+
+    public LayerAppearance? GetAppearance(AppearanceLayer layer) => layer switch
+    {
+        AppearanceLayer.Background => BackgroundAppearance,
+        AppearanceLayer.Cards => CardAppearance,
+        _ => EdgeMarkerAppearance,
+    };
     public Placement Placement { get; set; } = new();
     public bool Snap { get; set; } = true;
     public bool Locked { get; set; }
@@ -155,6 +164,7 @@ internal sealed class PreferencesStore
             Value.OpenHotKey = null;
         Value.BackgroundAppearance = Value.BackgroundAppearance?.Normalized();
         Value.CardAppearance = Value.CardAppearance?.Normalized();
+        Value.EdgeMarkerAppearance = Value.EdgeMarkerAppearance?.Normalized();
         Value.Typeface = (Value.Typeface ?? new(null, null)).Normalized();
         Value.Memos = (Value.Memos ?? []).Where(text => !string.IsNullOrWhiteSpace(text)).ToList();
         Value.CalendarNotes = (Value.CalendarNotes ?? []).Where(note => !string.IsNullOrWhiteSpace(note.Value)).ToDictionary();

@@ -30,6 +30,7 @@ internal sealed class PanelWindow : Window
     private SettingsWindow? settings;
     private FrameworkElement? dragHandle;
     private Border? collapsedHandle;
+    private Border? edgeMarker;
     private int hotKeyId;
     private PanelHotKey? registeredHotKey;
     internal bool HasOpenHotKey => registeredHotKey is not null;
@@ -86,6 +87,7 @@ internal sealed class PanelWindow : Window
         {
             hwnd = new WindowInteropHelper(this).Handle;
             NativeWindow.Configure(hwnd, true);
+            NativeWindow.SetClickThrough(hwnd, Options.Collapsed);
             HwndSource.FromHwnd(hwnd).AddHook(WindowProc);
             if (Options.OpenHotKey is { } hotKey)
                 TryRegisterHotKey(hotKey);
@@ -154,6 +156,8 @@ internal sealed class PanelWindow : Window
 
         hoverTimer.Stop();
         collapsedHandle = null;
+        edgeMarker = null;
+        NativeWindow.SetClickThrough(hwnd, false);
         Width = 352;
         var root = Shell();
         var container = new DockPanel { LastChildFill = true };
@@ -296,13 +300,40 @@ internal sealed class PanelWindow : Window
         shell.Opacity = 0;
         shell.IsHitTestVisible = false;
         collapsedHandle = shell;
+
+        var marker = new Border
+        {
+            Width = vertical ? 4 : 28,
+            Height = vertical ? 28 : 4,
+            CornerRadius = new CornerRadius(2),
+            IsHitTestVisible = false,
+            HorizontalAlignment = edge switch
+            {
+                Edge.Left => HorizontalAlignment.Left,
+                Edge.Right or Edge.Floating => HorizontalAlignment.Right,
+                _ => HorizontalAlignment.Center,
+            },
+            VerticalAlignment = edge switch
+            {
+                Edge.Top => VerticalAlignment.Top,
+                Edge.Bottom => VerticalAlignment.Bottom,
+                _ => VerticalAlignment.Center,
+            },
+            Margin = new Thickness(1),
+        };
+        marker.SetResourceReference(Border.BackgroundProperty, "EdgeMarker");
+        edgeMarker = marker;
+        var surface = new Grid();
+        surface.Children.Add(shell);
+        surface.Children.Add(marker);
         lastHoverPoint = null;
-        Content = shell;
+        Content = surface;
+        NativeWindow.SetClickThrough(hwnd, true);
     }
 
     private void UpdateHandleVisibility()
     {
-        if (collapsedHandle is not { } handle || hwnd == 0 || !IsVisible)
+        if (collapsedHandle is not { } handle || edgeMarker is not { } marker || hwnd == 0 || !IsVisible)
             return;
 
         var point = NativeWindow.Cursor();
@@ -313,13 +344,15 @@ internal sealed class PanelWindow : Window
             return;
         lastHoverPoint = point;
 
-        int thickness = (int)Math.Ceiling(5 * VisualTreeHelper.GetDpi(this).DpiScaleX);
+        int thickness = (int)Math.Ceiling(7 * VisualTreeHelper.GetDpi(this).DpiScaleX);
         bool reveal = Positioning.RevealHandle(Options.Placement.Edge, NativeWindow.Bounds(hwnd),
             point, thickness, handle.IsHitTestVisible);
         if (reveal == handle.IsHitTestVisible)
             return;
         handle.Opacity = reveal ? 1 : 0;
         handle.IsHitTestVisible = reveal;
+        marker.Visibility = reveal ? Visibility.Hidden : Visibility.Visible;
+        NativeWindow.SetClickThrough(hwnd, !reveal);
         if (reveal)
             NativeWindow.Raise(hwnd, Options.Pinned);
     }
@@ -354,12 +387,14 @@ internal sealed class PanelWindow : Window
         return true;
     }
 
-    internal void SetAppearance(bool cards, LayerAppearance? appearance)
+    internal void SetAppearance(AppearanceLayer layer, LayerAppearance? appearance)
     {
-        if (cards)
-            Options.CardAppearance = appearance;
-        else
-            Options.BackgroundAppearance = appearance;
+        switch (layer)
+        {
+            case AppearanceLayer.Background: Options.BackgroundAppearance = appearance; break;
+            case AppearanceLayer.Cards: Options.CardAppearance = appearance; break;
+            case AppearanceLayer.EdgeMarker: Options.EdgeMarkerAppearance = appearance; break;
+        }
         themes.Apply(Options);
         Save();
     }

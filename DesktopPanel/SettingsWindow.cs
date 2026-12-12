@@ -21,6 +21,7 @@ internal sealed class SettingsWindow : Window
     private readonly StackPanel themeRows;
     private readonly Action syncBackground;
     private readonly Action syncCards;
+    private readonly Action syncEdgeMarker;
     private readonly TextBlock status;
     private readonly CheckBox snap;
     private readonly CheckBox locked;
@@ -62,12 +63,15 @@ internal sealed class SettingsWindow : Window
         appearance.Children.Add(BuildTypeface());
         appearance.Children.Add(Ui.Text("配色与透明度", 16, true));
         Ui.Gap(appearance);
-        var background = BuildAppearance("面板背景", false);
+        var background = BuildAppearance("面板背景", AppearanceLayer.Background);
         syncBackground = background.Sync;
         appearance.Children.Add(background.View);
-        var components = BuildAppearance("组件卡片", true);
+        var components = BuildAppearance("组件卡片", AppearanceLayer.Cards);
         syncCards = components.Sync;
         appearance.Children.Add(components.View);
+        var marker = BuildAppearance("贴边位置提示", AppearanceLayer.EdgeMarker);
+        syncEdgeMarker = marker.Sync;
+        appearance.Children.Add(marker.View);
 
         var window = Ui.Stack();
         window.Children.Add(Ui.Text("位置与显示", 16, true));
@@ -150,6 +154,7 @@ internal sealed class SettingsWindow : Window
                 RenderThemes();
                 syncBackground();
                 syncCards();
+                syncEdgeMarker();
             }, active);
             if (choice.Key is "dark" or "light")
             {
@@ -177,6 +182,7 @@ internal sealed class SettingsWindow : Window
         RenderThemes();
         syncBackground();
         syncCards();
+        syncEdgeMarker();
         status.Text = "主题已重新加载。";
     }
 
@@ -400,11 +406,18 @@ internal sealed class SettingsWindow : Window
         }
     }
 
-    private (FrameworkElement View, Action Sync) BuildAppearance(string title, bool cards)
+    private (FrameworkElement View, Action Sync) BuildAppearance(string title, AppearanceLayer layer)
     {
         var section = Ui.Stack();
         section.Children.Add(Ui.Text(title, 14, true));
         Ui.Gap(section, 5);
+        if (layer == AppearanceLayer.EdgeMarker)
+        {
+            var sample = new Border { Width = 28, Height = 4, CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Center };
+            sample.SetResourceReference(Border.BackgroundProperty, "EdgeMarker");
+            section.Children.Add(Ui.Buttons(Ui.Text("预览", 12, muted: true), sample));
+            Ui.Gap(section, 6);
+        }
         var hex = new TextBox { MaxLength = 7, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(hex, title + "颜色");
         var pick = Ui.Button("选颜色", PickColor);
@@ -418,14 +431,16 @@ internal sealed class SettingsWindow : Window
         Ui.Gap(section, 5);
         var feedback = Ui.Note("");
         feedback.Visibility = Visibility.Collapsed;
-        section.Children.Add(Ui.Buttons(Ui.Button("应用", Apply, true), Ui.Button("恢复主题默认", Reset)));
+        var apply = Ui.Button("应用", Apply, true);
+        AutomationProperties.SetName(apply, title + "应用");
+        section.Children.Add(Ui.Buttons(apply, Ui.Button(layer == AppearanceLayer.EdgeMarker ? "恢复默认" : "恢复主题默认", Reset)));
         section.Children.Add(feedback);
         Sync();
         return (Ui.Box(section), Sync);
 
         void Sync()
         {
-            var selected = themes.Layer(store.Value, cards);
+            var selected = themes.Layer(store.Value, layer);
             hex.Text = "#" + selected.Color[^6..];
             opacity.Value = Math.Round(selected.Opacity * 100);
             percentage.Text = $"不透明度 {opacity.Value:0}%";
@@ -442,19 +457,19 @@ internal sealed class SettingsWindow : Window
                 return;
             }
 
-            var current = themes.Layer(store.Value, cards);
-            var saved = cards ? store.Value.CardAppearance : store.Value.BackgroundAppearance;
+            var current = themes.Layer(store.Value, layer);
+            var saved = store.Value.GetAppearance(layer);
             string? newColor = color.Equals("#" + current.Color[^6..], StringComparison.OrdinalIgnoreCase)
                 ? saved?.Color : color.ToUpperInvariant();
             double? newOpacity = opacity.Value == Math.Round(current.Opacity * 100)
                 ? saved?.Opacity : opacity.Value / 100;
-            panel.SetAppearance(cards, new LayerAppearance(newColor, newOpacity));
+            panel.SetAppearance(layer, new LayerAppearance(newColor, newOpacity));
             Sync();
         }
 
         void Reset()
         {
-            panel.SetAppearance(cards, null);
+            panel.SetAppearance(layer, null);
             Sync();
         }
 

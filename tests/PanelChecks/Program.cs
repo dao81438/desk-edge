@@ -71,6 +71,7 @@ try
     store.Value.OpenHotKey = hotKey;
     store.Value.BackgroundAppearance = new LayerAppearance("#334455", 0.68);
     store.Value.CardAppearance = new LayerAppearance("#223344", 0);
+    store.Value.EdgeMarkerAppearance = new LayerAppearance("#d211ed", 0.45);
     store.Value.Placement = new Placement("secondary", Edge.Bottom, 0.8, 0.9);
     store.Value.Collapsed = true;
     store.Value.Locked = true;
@@ -89,6 +90,8 @@ try
     Equal(75, loaded.AutoHideSeconds, "auto-hide duration round trip");
     Equal(store.Value.BackgroundAppearance, loaded.BackgroundAppearance, "background styling round trip");
     Equal(store.Value.CardAppearance, loaded.CardAppearance, "card styling and zero opacity round trip");
+    Equal(new LayerAppearance("#D211ED", 0.45), loaded.GetAppearance(AppearanceLayer.EdgeMarker), "edge marker color and opacity round trip");
+    Equal(store.Value.BackgroundAppearance, loaded.GetAppearance(AppearanceLayer.Background), "marker styling leaves the background independent");
     Equal(store.Value.Placement, loaded.Placement, "position round trip");
     Equal(true, loaded.Collapsed && loaded.Locked, "collapsed and locked round trip");
     Equal(true, loaded.CardOrder.SequenceEqual(store.Value.CardOrder), "ordering round trip");
@@ -108,6 +111,7 @@ try
     Equal(false, legacy.HiddenCards.Contains("clock"), "the default clock always remains available");
     Equal<string?>(null, legacy.Shortcuts.Single().Browser, "older URLs continue to use the default browser");
     Equal(new PanelTypeface(null, null), legacy.Typeface, "older settings use the default font");
+    Equal<LayerAppearance?>(null, legacy.GetAppearance(AppearanceLayer.EdgeMarker), "older settings use the default edge marker");
     Equal(0, legacy.Memos.Count + legacy.CalendarNotes.Count, "missing clock data defaults to empty");
 }
 finally
