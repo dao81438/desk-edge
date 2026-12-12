@@ -99,6 +99,22 @@ var custom = JsonSerializer.Deserialize<ThemeDefinition>(JsonSerializer.Serializ
 }));
 Equal(true, custom?.IsValid() ?? false, "custom theme uses the same schema");
 Equal(false, (light with { Accent = "#wrong" }).IsValid(), "malformed theme is rejected");
+if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("PANEL_TEST_AUTOSTART") == "1")
+{
+    var initial = AutoStart.Read();
+    Equal(true, initial.Available, "startup registry can be read");
+    Equal(false, initial.Enabled, "autostart is off on the clean Windows runner");
+    try
+    {
+        Equal(true, AutoStart.SetEnabled(true), "register startup for current user");
+        Equal(new AutoStart.State(true, true, true), AutoStart.Read(), "startup points to the current executable");
+    }
+    finally
+    {
+        Equal(true, AutoStart.SetEnabled(false), "remove startup registration");
+    }
+    Equal(false, AutoStart.Read().Enabled, "autostart is off after removal");
+}
 Console.WriteLine("Panel checks passed: placement, hover, global shortcut settings, appearance, shortcuts, themes and Wi-Fi struct layouts.");
 
 static ThemeDefinition ReadTheme(string name)

@@ -27,6 +27,7 @@ internal sealed class AudioCard(Action showMixer) : PanelCard("audio", "系统�
         public required Slider Slider { get; init; }
         public required Button Mute { get; init; }
         public bool Updating { get; set; }
+        public bool? LastMuted { get; set; }
     }
 
     private readonly Dictionary<string, VolumeRow> appRows = new(StringComparer.OrdinalIgnoreCase);
@@ -40,6 +41,8 @@ internal sealed class AudioCard(Action showMixer) : PanelCard("audio", "系统�
     private bool reading;
     private bool disposed;
     private long revision;
+
+    public override int RefreshIntervalMilliseconds(bool detailed) => 2000;
 
     public override FrameworkElement Build(bool detailed)
     {
@@ -101,6 +104,14 @@ internal sealed class AudioCard(Action showMixer) : PanelCard("audio", "系统�
             ShowStatus("连接输出设备后会自动恢复。");
         }
         finally { reading = false; }
+    }
+
+    public override void Suspend()
+    {
+        master = null;
+        apps = null;
+        appRows.Clear();
+        outputId = null;
     }
 
     public override void Dispose() => disposed = true;
@@ -170,11 +181,15 @@ internal sealed class AudioCard(Action showMixer) : PanelCard("audio", "系统�
             row.Slider.Value = Math.Round(level.Volume * 100);
             row.Value.Text = $"{row.Slider.Value}%";
         }
-        if (row.Mute.Content is TextBlock icon)
-            icon.Text = level.Muted ? "\uE74F" : "\uE767";
-        AutomationProperties.SetName(row.Mute, level.Name + (level.Muted ? "取消静音" : "静音"));
-        row.Mute.ToolTip = level.Muted ? "取消静音" : "静音";
-        Ui.SetButtonTheme(row.Mute, level.Muted);
+        if (row.LastMuted != level.Muted)
+        {
+            if (row.Mute.Content is TextBlock icon)
+                icon.Text = level.Muted ? "\uE74F" : "\uE767";
+            AutomationProperties.SetName(row.Mute, level.Name + (level.Muted ? "取消静音" : "静音"));
+            row.Mute.ToolTip = level.Muted ? "取消静音" : "静音";
+            Ui.SetButtonTheme(row.Mute, level.Muted);
+            row.LastMuted = level.Muted;
+        }
         row.Updating = false;
     }
 

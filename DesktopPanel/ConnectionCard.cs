@@ -16,7 +16,6 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
 
     private View? view;
     private IReadOnlyList<Radio> radios = [];
-    private DateTimeOffset lastRefresh;
     private DateTimeOffset listRefresh;
     private string? listKey;
     private bool refreshing;
@@ -25,12 +24,19 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
     private Wifi.Network? connectingTo;
     private DateTimeOffset connectionDeadline;
 
+    public override int RefreshIntervalMilliseconds(bool detailed) => detailed ? 3000 : 6000;
+
+    public override void Suspend()
+    {
+        view = null;
+        scanRequested = false;
+    }
+
     public override FrameworkElement Build(bool detailed)
     {
         var body = Ui.Stack();
         var summary = Ui.Text("正在读取网络…", 12, muted: true);
         listKey = null;
-        lastRefresh = DateTimeOffset.MinValue;
         listRefresh = DateTimeOffset.MinValue;
 
         if (!detailed)
@@ -79,11 +85,10 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
 
     public override async Task RefreshAsync(bool detailed)
     {
-        if (view is null || refreshing || DateTimeOffset.Now - lastRefresh < TimeSpan.FromSeconds(detailed ? 3 : 6))
+        if (view is null || refreshing)
             return;
 
         refreshing = true;
-        lastRefresh = DateTimeOffset.Now;
         var target = view;
         try
         {
@@ -140,10 +145,7 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
         {
             refreshing = false;
             if (scanRequested && view?.Networks is not null)
-            {
-                lastRefresh = DateTimeOffset.MinValue;
                 _ = RefreshAsync(true);
-            }
         }
     }
 
@@ -193,7 +195,6 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
     private async Task ScanAsync()
     {
         scanRequested = true;
-        lastRefresh = DateTimeOffset.MinValue;
         await RefreshAsync(true);
     }
 
@@ -213,7 +214,6 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
             }
             connectingTo = network;
             connectionDeadline = DateTimeOffset.Now.AddSeconds(20);
-            lastRefresh = DateTimeOffset.MinValue;
             if (view?.Networks is not null)
                 await RefreshAsync(true);
         }
@@ -267,7 +267,6 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
                     return;
                 }
             }
-            lastRefresh = DateTimeOffset.MinValue;
             if (view?.Networks is not null)
                 await RefreshAsync(true);
         }

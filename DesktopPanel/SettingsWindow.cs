@@ -70,6 +70,8 @@ internal sealed class SettingsWindow : Window
         pinned = AddToggle(general, "始终置顶", UpdateWindow);
         Ui.Gap(general);
         general.Children.Add(BuildHotKey());
+        Ui.Gap(general);
+        general.Children.Add(BuildAutoStart());
         body.Children.Add(Ui.Box(general));
 
         body.Children.Add(Ui.Text("卡片", 17, true));
@@ -143,6 +145,40 @@ internal sealed class SettingsWindow : Window
         syncBackground();
         syncCards();
         status.Text = "主题已重新加载。";
+    }
+
+    private FrameworkElement BuildAutoStart()
+    {
+        var section = Ui.Stack();
+        var enabled = Toggle("登录 Windows 后自动启动");
+        var feedback = Ui.Note("");
+        var update = new Button();
+        Ui.SetCaption(update, "更新路径");
+        update.Click += (_, _) => Apply(true);
+        section.Children.Add(Ui.Split(enabled, update));
+        section.Children.Add(feedback);
+        enabled.Click += (_, _) => Apply(enabled.IsChecked == true);
+        Sync(AutoStart.Read());
+        return section;
+
+        void Apply(bool desired)
+        {
+            bool saved = AutoStart.SetEnabled(desired);
+            Sync(AutoStart.Read());
+            if (!saved)
+                feedback.Text = "Windows 未能保存启动设置。";
+        }
+
+        void Sync(AutoStart.State state)
+        {
+            enabled.IsChecked = state.Enabled;
+            enabled.IsEnabled = state.Available;
+            update.Visibility = state.Available && state.Enabled && !state.MatchesCurrentPath
+                ? Visibility.Visible : Visibility.Collapsed;
+            feedback.Text = !state.Available ? "当前无法读取启动设置。" :
+                state.Enabled && !state.MatchesCurrentPath ? "已登记的启动路径与当前 EXE 不同。" :
+                "仅为当前 Windows 用户设置。";
+        }
     }
 
     private FrameworkElement BuildHotKey()

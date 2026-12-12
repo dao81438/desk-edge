@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -19,6 +18,8 @@ internal sealed class PanelWindow : Window
     private readonly ThemeCatalog themes;
     private readonly Dictionary<string, IPanelCard> cards = new(StringComparer.Ordinal);
     private readonly DispatcherTimer timer;
+    private readonly Dictionary<string, long> refreshDue = new(StringComparer.Ordinal);
+    private NativeWindow.Point? lastHoverPoint;
     private readonly DispatcherTimer dragTimer;
     private readonly DispatcherTimer hoverTimer;
     private readonly Forms.NotifyIcon tray;
@@ -86,7 +87,7 @@ internal sealed class PanelWindow : Window
         Loaded += (_, _) =>
         {
             QueuePlacement();
-            _ = RefreshAsync();
+            RestartRefresh();
         };
         dragTimer = new DispatcherTimer(DispatcherPriority.Input, Dispatcher) { Interval = TimeSpan.FromMilliseconds(16) };
         dragTimer.Tick += (_, _) =>
@@ -95,10 +96,10 @@ internal sealed class PanelWindow : Window
             if (!NativeWindow.LeftButtonDown())
                 CompleteMove();
         };
-        hoverTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(60) };
+        hoverTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(160) };
         hoverTimer.Tick += (_, _) => UpdateHandleVisibility();
-        timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background,
-            (_, _) => _ = RefreshAsync(), Dispatcher);
+        timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher);
+        timer.Tick += (_, _) => RefreshCards();
         Render();
     }
 
@@ -115,7 +116,7 @@ internal sealed class PanelWindow : Window
         {
             RenderHandle();
             hoverTimer.Start();
-            ((DeviceCard)cards["device"]).Pause();
+            RestartRefresh();
             QueuePlacement();
             return;
         }
@@ -162,11 +163,8 @@ internal sealed class PanelWindow : Window
         }
 
         Content = root;
-        if (!ShouldRefresh(cards["device"]))
-            ((DeviceCard)cards["device"]).Pause();
         QueuePlacement();
-        if (IsLoaded)
-            _ = RefreshAsync();
+        RestartRefresh();
     }
 
     private FrameworkElement BuildHeader()
@@ -246,6 +244,7 @@ internal sealed class PanelWindow : Window
         shell.Opacity = 0;
         shell.IsHitTestVisible = false;
         collapsedHandle = shell;
+        lastHoverPoint = null;
         Content = shell;
     }
 
@@ -254,9 +253,14 @@ internal sealed class PanelWindow : Window
         if (collapsedHandle is not { } handle || hwnd == 0 || !IsVisible)
             return;
 
+        var point = NativeWindow.Cursor();
+        if (lastHoverPoint is { } last && last.X == point.X && last.Y == point.Y)
+            return;
+        lastHoverPoint = point;
+
         int thickness = (int)Math.Ceiling(5 * VisualTreeHelper.GetDpi(this).DpiScaleX);
         bool reveal = Positioning.RevealHandle(Options.Placement.Edge, NativeWindow.Bounds(hwnd),
-            NativeWindow.Cursor(), thickness, handle.IsHitTestVisible);
+            point, thickness, handle.IsHitTestVisible);
         if (reveal == handle.IsHitTestVisible)
             return;
         handle.Opacity = reveal ? 1 : 0;
@@ -454,6 +458,7 @@ internal sealed class PanelWindow : Window
         var frame = NativeWindow.Bounds(hwnd);
         if (left != frame.Left || top != frame.Top)
             NativeWindow.Move(hwnd, left, top);
+        lastHoverPoint = null;
     }
 
     private void BeginMove(object sender, MouseButtonEventArgs e)
@@ -505,12 +510,49 @@ internal sealed class PanelWindow : Window
     private bool ShouldRefresh(IPanelCard card) =>
         !Options.Collapsed && (activeCard is null ? !Options.HiddenCards.Contains(card.Id) : activeCard == card.Id);
 
-    private Task RefreshAsync()
+    private void RestartRefresh()
     {
-        if (closing || !IsVisible)
-            return Task.CompletedTask;
-        var id = activeCard;
-        return Task.WhenAll(cards.Values.Where(ShouldRefresh).Select(card => card.RefreshAsync(id == card.Id)));
+        timer.Stop();
+        refreshDue.Clear();
+        foreach (var card in cards.Values)
+        {
+            if (!ShouldRefresh(card))
+                card.Suspend();
+        }
+        if (IsLoaded)
+            RefreshCards();
+    }
+
+    private void RefreshCards()
+    {
+        timer.Stop();
+        if (closing || !IsVisible || Options.Collapsed)
+            return;
+
+        long now = Environment.TickCount64;
+        long next = long.MaxValue;
+        foreach (var card in cards.Values)
+        {
+            if (!ShouldRefresh(card))
+                continue;
+            bool detailed = activeCard == card.Id;
+            int interval = card.RefreshIntervalMilliseconds(detailed);
+            if (interval <= 0)
+                continue;
+
+            if (!refreshDue.TryGetValue(card.Id, out long due) || due <= now)
+            {
+                due = now + interval;
+                refreshDue[card.Id] = due;
+                _ = card.RefreshAsync(detailed);
+            }
+            next = Math.Min(next, due);
+        }
+        if (next != long.MaxValue)
+        {
+            timer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, next - Environment.TickCount64));
+            timer.Start();
+        }
     }
 
     protected override void OnClosing(CancelEventArgs e)

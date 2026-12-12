@@ -6,7 +6,9 @@
 
 ## 使用
 
-将发行 ZIP 完整解压，再运行 `DesktopPanel.exe`。发行包自带 .NET 运行时。拖动面板标题可以换位置，靠近任何屏幕边缘时吸附。标题栏按钮可切换置顶、锁定位置和收起，收起后将鼠标移到对应的屏幕边缘，箭头出现时点击展开。也可在「面板设置 → 窗口」配置全局展开快捷键。还可从 Windows 通知区域打开面板、打开设置或退出。
+从 Release 下载 `DesktopPanel.exe` 后双击运行。EXE 自带 .NET 运行时。可以先把它保存到准备长期使用的目录。拖动面板标题可以换位置，靠近任何屏幕边缘时吸附。标题栏按钮可切换置顶、锁定位置和收起，收起后将鼠标移到对应的屏幕边缘，箭头出现时点击展开。也可在「面板设置 → 窗口」配置全局展开快捷键。还可从 Windows 通知区域打开面板、打开设置或退出。
+
+在「面板设置 → 窗口」勾选「登录 Windows 后自动启动」，可为当前用户开启自启动，默认关闭。移动 EXE 后可在同处点击「更新路径」。首次运行会在 Windows 临时目录缓存少量原生运行库。
 
 | 卡片 | 操作 |
 | --- | --- |
@@ -27,7 +29,7 @@
 使用 .NET 10 SDK，在仓库根目录执行以下命令。第二条命令可在 Windows 和 Linux 运行，验证几何定位、跨屏吸附、配置恢复、快捷方式校验和 Wi-Fi 数据结构大小。
 
 ```text
-dotnet publish DesktopPanel/DesktopPanel.csproj -c Release -r win-x64 --self-contained true
+dotnet publish DesktopPanel/DesktopPanel.csproj -c Release -p:PublishProfile=WindowsSingleFile
 dotnet run --project tests/PanelChecks -c Release
 ```
 

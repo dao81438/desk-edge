@@ -15,11 +15,13 @@ internal sealed class DeviceCard(Action showDetails) : PanelCard("device", "шо╛х
     private DateTimeOffset lastSample;
     private DateTimeOffset nextDisk;
 
-    public void Pause()
+    public override void Suspend()
     {
         sample = null;
         lastSample = DateTimeOffset.MinValue;
     }
+
+    public override int RefreshIntervalMilliseconds(bool detailed) => 1000;
 
     public override FrameworkElement Build(bool detailed)
     {

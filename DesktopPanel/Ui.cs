@@ -123,7 +123,9 @@ internal interface IPanelCard : IDisposable
     string Id { get; }
     string Title { get; }
     FrameworkElement Build(bool detailed);
+    int RefreshIntervalMilliseconds(bool detailed);
     System.Threading.Tasks.Task RefreshAsync(bool detailed);
+    void Suspend();
 }
 
 internal abstract class PanelCard(string id, string title) : IPanelCard
@@ -131,6 +133,8 @@ internal abstract class PanelCard(string id, string title) : IPanelCard
     public string Id { get; } = id;
     public string Title { get; } = title;
     public abstract FrameworkElement Build(bool detailed);
+    public virtual int RefreshIntervalMilliseconds(bool detailed) => 0;
+    public virtual void Suspend() { }
     public virtual System.Threading.Tasks.Task RefreshAsync(bool detailed) => System.Threading.Tasks.Task.CompletedTask;
     public virtual void Dispose() { }
 }

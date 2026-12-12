@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
@@ -23,7 +24,9 @@ internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : Pa
 
     private readonly Dictionary<string, string> labels = new(StringComparer.OrdinalIgnoreCase);
     private GlobalSystemMediaTransportControlsSessionManager? manager;
+    private Session? observedSession;
     private View? view;
+    private int refreshQueued;
     private string? artworkKey;
     private BitmapImage? artwork;
     private string? pickerKey;
@@ -31,6 +34,17 @@ internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : Pa
     private bool refreshRequested;
     private bool busy;
     private DateTimeOffset nextManagerAttempt;
+
+    public override int RefreshIntervalMilliseconds(bool detailed) => 10000;
+
+    public override void Suspend()
+    {
+        view = null;
+        ObserveSession(null);
+        ObserveManager(null);
+    }
+
+    public override void Dispose() => Suspend();
 
     public override FrameworkElement Build(bool detailed)
     {
@@ -111,13 +125,16 @@ internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : Pa
             if (manager is null && DateTimeOffset.Now >= nextManagerAttempt)
             {
                 nextManagerAttempt = DateTimeOffset.Now.AddSeconds(8);
-                manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+                var available = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+                if (view is not null)
+                    ObserveManager(available);
             }
             if (manager is null || !ReferenceEquals(target, view))
                 return;
 
             var sessions = manager.GetSessions();
             var session = SelectSession(sessions);
+            ObserveSession(session);
             PopulatePicker(target, sessions);
             if (session is null)
             {
@@ -160,7 +177,8 @@ internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : Pa
         }
         catch (Exception error) when (IsMediaError(error))
         {
-            manager = null;
+            ObserveSession(null);
+            ObserveManager(null);
             nextManagerAttempt = DateTimeOffset.Now.AddSeconds(8);
             if (ReferenceEquals(target, view))
                 Reset(target, "当前无法读取媒体会话，稍后重试。");
@@ -174,6 +192,60 @@ internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : Pa
                 _ = RefreshAsync(view?.PlayerList is not null);
             }
         }
+    }
+
+    private void ObserveManager(GlobalSystemMediaTransportControlsSessionManager? next)
+    {
+        if (manager is not null)
+        {
+            manager.CurrentSessionChanged -= ManagerChanged;
+            manager.SessionsChanged -= SessionsChanged;
+        }
+        manager = next;
+        if (manager is not null)
+        {
+            manager.CurrentSessionChanged += ManagerChanged;
+            manager.SessionsChanged += SessionsChanged;
+        }
+        else
+        {
+            nextManagerAttempt = DateTimeOffset.MinValue;
+        }
+    }
+
+    private void ObserveSession(Session? next)
+    {
+        if (Equals(observedSession, next))
+            return;
+        if (observedSession is not null)
+        {
+            observedSession.MediaPropertiesChanged -= MediaChanged;
+            observedSession.PlaybackInfoChanged -= PlaybackChanged;
+        }
+        observedSession = next;
+        if (observedSession is not null)
+        {
+            observedSession.MediaPropertiesChanged += MediaChanged;
+            observedSession.PlaybackInfoChanged += PlaybackChanged;
+        }
+    }
+
+    private void ManagerChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args) => QueueRefresh();
+    private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args) => QueueRefresh();
+    private void MediaChanged(Session sender, MediaPropertiesChangedEventArgs args) => QueueRefresh();
+    private void PlaybackChanged(Session sender, PlaybackInfoChangedEventArgs args) => QueueRefresh();
+
+    private void QueueRefresh()
+    {
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.HasShutdownStarted || Interlocked.Exchange(ref refreshQueued, 1) != 0)
+            return;
+        _ = dispatcher.InvokeAsync(() =>
+        {
+            Interlocked.Exchange(ref refreshQueued, 0);
+            if (view is { } target)
+                _ = RefreshAsync(target.PlayerList is not null);
+        }, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private Session? SelectSession(IReadOnlyList<Session> sessions) =>
