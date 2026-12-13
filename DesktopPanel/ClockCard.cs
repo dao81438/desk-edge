@@ -48,7 +48,6 @@ internal sealed class ClockCard : PanelCard
         Ui.Gap(body, 9);
         body.Children.Add(Ui.Buttons(
             Ui.Button("定时", () => Open(ClockPage.Timer)),
-            Ui.Button("备忘录", () => Open(ClockPage.Memos)),
             Ui.Button("日历", () => Open(ClockPage.Calendar)),
             Ui.Button("文字编辑", OpenEditor)));
         draftPreview = Ui.Note("");

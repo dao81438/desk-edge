@@ -7,7 +7,7 @@ using System.Windows.Controls;
 
 namespace DesktopPanel;
 
-internal enum ClockPage { Timer, Memos, Calendar }
+internal enum ClockPage { Timer, Calendar }
 
 internal sealed class ClockWindow : ThemedWindow
 {
@@ -17,19 +17,16 @@ internal sealed class ClockWindow : ThemedWindow
     private readonly TextBlock status = Ui.Note("");
 
     public ClockWindow(Window owner, PreferencesStore store, ClockPage page, Action alarmChanged)
-        : base(owner, page switch { ClockPage.Timer => "定时提醒", ClockPage.Memos => "备忘录", _ => "日历" },
+        : base(owner, page == ClockPage.Timer ? "定时提醒" : "日历",
             page == ClockPage.Calendar ? 645 : 475,
-            page switch { ClockPage.Calendar => 685, ClockPage.Memos => 555, _ => 380 },
+            page == ClockPage.Calendar ? 685 : 380,
             page == ClockPage.Calendar ? 430 : 365, 300)
     {
         this.store = store;
         this.alarmChanged = alarmChanged;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         var content = Ui.Stack();
-        content.Children.Add(page switch
-        {
-            ClockPage.Timer => BuildTimer(), ClockPage.Memos => BuildMemos(), _ => BuildCalendar(),
-        });
+        content.Children.Add(page == ClockPage.Timer ? BuildTimer() : BuildCalendar());
         content.Children.Add(status);
         SetBody(new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
     }
@@ -121,94 +118,6 @@ internal sealed class ClockWindow : ThemedWindow
             alarmChanged();
             Sync();
             status.Text = next is null ? "已取消提醒。" : "已设置提醒。程序运行期间会在到时通知。";
-        }
-    }
-
-    private FrameworkElement BuildMemos()
-    {
-        var body = Ui.Stack();
-        var list = Ui.Stack();
-        body.Children.Add(list);
-        var editor = Input("备忘录内容", 500, 84);
-        body.Children.Add(editor);
-        Ui.Gap(body);
-        int selected = -1;
-        var save = new Button();
-        Ui.SetCaption(save, "添加备忘录");
-        Ui.SetButtonTheme(save, true);
-        save.Click += (_, _) => Save();
-        body.Children.Add(Ui.Buttons(save, Ui.Button("清空输入", () => Edit(-1))));
-        Draw();
-        return body;
-
-        void Edit(int index)
-        {
-            selected = index;
-            editor.Text = index < 0 ? "" : store.Value.Memos[index];
-            Ui.SetCaption(save, index < 0 ? "添加备忘录" : "保存修改");
-            editor.Focus();
-        }
-
-        void Draw()
-        {
-            list.Children.Clear();
-            if (store.Value.Memos.Count == 0)
-                list.Children.Add(Ui.Note("暂无备忘录。"));
-            for (int i = 0; i < store.Value.Memos.Count; i++)
-            {
-                int index = i;
-                var text = Ui.Note(store.Value.Memos[index]);
-                text.Margin = new Thickness(0, 0, 6, 0);
-                list.Children.Add(ThemedBox(Ui.Split(text, Ui.Buttons(
-                    Ui.Button("编辑", () => Edit(index)), Ui.Button("删除", () => Remove(index))))));
-            }
-        }
-
-        void Save()
-        {
-            string text = editor.Text.Trim();
-            if (text.Length == 0)
-            {
-                status.Text = "请输入备忘内容。";
-                return;
-            }
-            var items = store.Value.Memos;
-            string? previous = selected < 0 ? null : items[selected];
-            if (previous is null)
-                items.Add(text);
-            else
-                items[selected] = text;
-            if (!store.Save())
-            {
-                if (previous is null)
-                    items.RemoveAt(items.Count - 1);
-                else
-                    items[selected] = previous;
-                status.Text = "无法保存备忘录。";
-                return;
-            }
-            Edit(-1);
-            Draw();
-            status.Text = "备忘录已保存。";
-        }
-
-        void Remove(int index)
-        {
-            var items = store.Value.Memos;
-            string removed = items[index];
-            items.RemoveAt(index);
-            if (!store.Save())
-            {
-                items.Insert(index, removed);
-                status.Text = "无法删除备忘录。";
-                return;
-            }
-            if (selected == index)
-                Edit(-1);
-            else if (selected > index)
-                selected--;
-            Draw();
-            status.Text = "已删除备忘录。";
         }
     }
 

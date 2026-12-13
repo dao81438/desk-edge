@@ -117,6 +117,7 @@ internal sealed class Preferences
     public PanelTypeface Typeface { get; set; } = new(null, null);
     public ClockAlarm? Alarm { get; set; }
     public string ClockDraft { get; set; } = "";
+    // Preserve notes written by versions that included the memo editor.
     public List<string> Memos { get; set; } = new();
     public Dictionary<DateOnly, string> CalendarNotes { get; set; } = new();
     public LayerAppearance? BackgroundAppearance { get; set; }
