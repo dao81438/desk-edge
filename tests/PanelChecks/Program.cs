@@ -83,6 +83,7 @@ try
     store.Value.Theme = "light";
     store.Value.Typeface = new PanelTypeface("Segoe UI", "#AABBCC", 19);
     store.Value.Alarm = new ClockAlarm(new DateTimeOffset(2026, 12, 12, 18, 20, 0, TimeSpan.Zero), "测试提醒");
+    store.Value.ClockDraft = "  第一行\r\n第二行  ";
     store.Value.Memos.Add("带中文的备忘");
     store.Value.CalendarNotes[new DateOnly(2026, 12, 12)] = "今日备注";
     store.Value.OpenHotKey = hotKey;
@@ -105,6 +106,7 @@ try
     Equal(true, loaded.ExtensionChecklist[example.Id].SetEquals(["task"]), "checklist selection round trip");
     Equal(store.Value.Typeface, loaded.Typeface, "custom font round trip");
     Equal(store.Value.Alarm, loaded.Alarm, "clock alarm round trip");
+    Equal(store.Value.ClockDraft, loaded.ClockDraft, "multiline clock draft round trip preserves whitespace");
     Equal("带中文的备忘", loaded.Memos.Single(), "memo round trip");
     Equal("今日备注", loaded.CalendarNotes[new DateOnly(2026, 12, 12)], "dated note round trip");
     Equal(hotKey, loaded.OpenHotKey, "hotkey round trip");
@@ -134,6 +136,7 @@ try
     Equal<string?>(null, legacy.Shortcuts.Single().Browser, "older URLs continue to use the default browser");
     Equal(new PanelTypeface(null, null), legacy.Typeface, "older settings use the default font");
     Equal<LayerAppearance?>(null, legacy.GetAppearance(AppearanceLayer.EdgeMarker), "older settings use the default edge marker");
+    Equal("", legacy.ClockDraft, "older settings start with an empty clock draft");
     Equal(0, legacy.Memos.Count + legacy.CalendarNotes.Count, "missing clock data defaults to empty");
 }
 finally

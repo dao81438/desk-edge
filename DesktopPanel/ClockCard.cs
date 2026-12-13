@@ -18,6 +18,7 @@ internal sealed class ClockCard : PanelCard
     private TextBlock? date;
     private TextBlock? alarm;
     private TextBlock? todayNote;
+    private TextBlock? draftPreview;
     private string? completed;
 
     public ClockCard(PreferencesStore store, Window owner, Action<string, string> notify, Action save) : base("clock", "时钟")
@@ -48,7 +49,13 @@ internal sealed class ClockCard : PanelCard
         body.Children.Add(Ui.Buttons(
             Ui.Button("定时", () => Open(ClockPage.Timer)),
             Ui.Button("备忘录", () => Open(ClockPage.Memos)),
-            Ui.Button("日历", () => Open(ClockPage.Calendar))));
+            Ui.Button("日历", () => Open(ClockPage.Calendar)),
+            Ui.Button("文字编辑", OpenEditor)));
+        draftPreview = Ui.Note("");
+        draftPreview.MaxHeight = 38;
+        draftPreview.TextTrimming = TextTrimming.CharacterEllipsis;
+        body.Children.Add(draftPreview);
+        RenderDraftPreview();
         RenderTime();
         return Ui.Box(body);
     }
@@ -59,7 +66,7 @@ internal sealed class ClockCard : PanelCard
         return System.Threading.Tasks.Task.CompletedTask;
     }
 
-    public override void Suspend() => (time, date, alarm, todayNote) = (null, null, null, null);
+    public override void Suspend() => (time, date, alarm, todayNote, draftPreview) = (null, null, null, null, null);
 
     public override void Dispose() => alarmTimer.Stop();
 
@@ -94,6 +101,24 @@ internal sealed class ClockCard : PanelCard
             RenderTime();
         }).ShowDialog();
         RenderTime();
+    }
+
+    private void OpenEditor()
+    {
+        new ClockEditorWindow(owner, store).ShowDialog();
+        RenderDraftPreview();
+    }
+
+    private void RenderDraftPreview()
+    {
+        if (draftPreview is null)
+            return;
+        var draft = store.Value.ClockDraft.AsSpan().Trim();
+        int length = Math.Min(100, draft.Length);
+        if (length < draft.Length && char.IsHighSurrogate(draft[length - 1]))
+            length--;
+        draftPreview.Text = length < draft.Length ? draft[..length].ToString() + "…" : draft.ToString();
+        draftPreview.Visibility = draft.IsEmpty ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void RenderTime()

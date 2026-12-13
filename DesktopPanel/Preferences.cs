@@ -116,6 +116,7 @@ internal sealed class Preferences
     public PanelHotKey? OpenHotKey { get; set; }
     public PanelTypeface Typeface { get; set; } = new(null, null);
     public ClockAlarm? Alarm { get; set; }
+    public string ClockDraft { get; set; } = "";
     public List<string> Memos { get; set; } = new();
     public Dictionary<DateOnly, string> CalendarNotes { get; set; } = new();
     public LayerAppearance? BackgroundAppearance { get; set; }
@@ -168,6 +169,7 @@ internal sealed class PreferencesStore
         Value.CardAppearance = Value.CardAppearance?.Normalized();
         Value.EdgeMarkerAppearance = Value.EdgeMarkerAppearance?.Normalized();
         Value.Typeface = (Value.Typeface ?? new(null, null)).Normalized();
+        Value.ClockDraft ??= "";
         Value.Memos = (Value.Memos ?? []).Where(text => !string.IsNullOrWhiteSpace(text)).ToList();
         Value.CalendarNotes = (Value.CalendarNotes ?? []).Where(note => !string.IsNullOrWhiteSpace(note.Value)).ToDictionary();
         if (Value.Alarm is { } alarm && string.IsNullOrWhiteSpace(alarm.Label))
