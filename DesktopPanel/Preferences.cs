@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace DesktopPanel;
 
 internal enum Edge { Floating, Left, Right, Top, Bottom }
-internal enum ShortcutKind { Application, Folder, Website }
+internal enum ShortcutKind { Application, Folder, Website, Command }
 internal enum AppearanceLayer { Background, Cards, EdgeMarker }
 
 internal sealed record Placement(string Monitor = "", Edge Edge = Edge.Right, double X = 1, double Y = 0.12)
@@ -21,8 +21,11 @@ internal sealed record Placement(string Monitor = "", Edge Edge = Edge.Right, do
     };
 }
 
-internal sealed record Shortcut(string Title, ShortcutKind Kind, string Target, string? Browser = null)
+internal sealed record Shortcut(string Title, ShortcutKind Kind, string Target, string? Browser = null, string? WorkingDirectory = null)
 {
+    public static bool IsCommand(string command) =>
+        !string.IsNullOrWhiteSpace(command) && command.IndexOfAny(['\r', '\n', '\0']) < 0;
+
     public static bool IsWebsite(string target) =>
         Uri.TryCreate(target, UriKind.Absolute, out var uri) &&
         (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);

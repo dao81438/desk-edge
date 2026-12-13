@@ -98,6 +98,8 @@ try
     store.Value.Shortcuts.Add(new Shortcut("Project", ShortcutKind.Website, "https://example.org/", @"C:\Apps\Browser\Browser.exe"));
     store.Value.Extensions.Add(new(source, example));
     store.Value.ExtensionChecklist[example.Id] = ["task"];
+    var command = new Shortcut("命令", ShortcutKind.Command, "dir /b", WorkingDirectory: @"C:\My Files");
+    store.Value.Shortcuts.Add(command);
     Equal(true, store.Save(), "write configuration");
     var loaded = new PreferencesStore(temp).Value;
     Equal("light", loaded.Theme, "theme round trip");
@@ -120,7 +122,10 @@ try
     Equal(true, loaded.Collapsed && loaded.Locked, "collapsed and locked round trip");
     Equal(true, loaded.CardOrder.SequenceEqual(store.Value.CardOrder), "ordering round trip");
     Equal(store.Value.Player, loaded.Player, "selected player round trip");
-    Equal(store.Value.Shortcuts[0], loaded.Shortcuts.Single(), "shortcut round trip");
+    Equal(store.Value.Shortcuts[0], loaded.Shortcuts[0], "shortcut round trip");
+    Equal(command, loaded.Shortcuts[1], "command and working directory round trip");
+    Equal(true, Shortcut.IsCommand("echo done & dir /b"), "a command retains shell operators");
+    Equal(false, Shortcut.IsCommand("dir\r\n"), "reject multiline commands");
     Equal(false, File.Exists(Path.Combine(temp, "settings.json.tmp")), "atomic save cleans temporary file");
     File.WriteAllText(Path.Combine(temp, "settings.json"), "invalid JSON");
     Equal("dark", new PreferencesStore(temp).Value.Theme, "corrupt configuration defaults");

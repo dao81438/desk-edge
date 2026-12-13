@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Automation;
 
 namespace DesktopPanel;
 
@@ -65,7 +66,22 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
         try
         {
-            if (item.Kind == ShortcutKind.Website && item.Browser is { } browser)
+            if (item.Kind == ShortcutKind.Command)
+            {
+                if (CommandDirectory(item.WorkingDirectory) is not { } directory)
+                {
+                    Show("命令行的工作目录不可用，请在管理中重新选择。");
+                    return;
+                }
+                var open = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
+                {
+                    UseShellExecute = false,
+                    WorkingDirectory = directory,
+                    Arguments = $"/d /s /k \"{item.Target}\"",
+                };
+                Process.Start(open)?.Dispose();
+            }
+            else if (item.Kind == ShortcutKind.Website && item.Browser is { } browser)
             {
                 if (!BrowserCatalog.IsExecutable(browser))
                 {
@@ -121,7 +137,22 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         var kinds = Ui.Buttons();
         var name = new TextBox { Text = existing?.Title ?? "", MaxLength = 70, MinHeight = 29, VerticalContentAlignment = VerticalAlignment.Center };
         var target = new TextBox { Text = existing?.Target ?? "", MaxLength = 2048, MinHeight = 29, VerticalContentAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(name, "快捷方式名称");
         var browse = Ui.Button("浏览", Browse);
+        var commandSection = Ui.Stack(9);
+        var directory = new TextBox
+        {
+            Text = existing?.WorkingDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            MaxLength = 2048,
+        };
+        AutomationProperties.SetName(directory, "工作目录");
+        commandSection.Children.Add(Ui.Text("工作目录", 13, true));
+        commandSection.Children.Add(Ui.Split(directory, Ui.Button("选择工作目录", () =>
+        {
+            if (PathPickerWindow.Pick(dialog, PathPickerKind.Folder, directory.Text) is { } path)
+                directory.Text = path;
+        })));
+        commandSection.Children.Add(Ui.Note("使用 Windows 命令提示符运行，执行结束后保留窗口。"));
         var formStatus = Ui.Note("");
         var targetLabel = Ui.Text("", 13, true);
         var browserOptions = new System.Collections.ObjectModel.ObservableCollection<BrowserChoice>
@@ -165,6 +196,7 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         editor.Children.Add(targetLabel);
         editor.Children.Add(Ui.Split(target, browse));
         editor.Children.Add(browserSection);
+        editor.Children.Add(commandSection);
         editor.Children.Add(formStatus);
         var apply = Ui.Button("保存", Apply, true);
         apply.IsDefault = true;
@@ -194,14 +226,18 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         void UpdateTarget()
         {
             bool website = selectedKind == ShortcutKind.Website;
+            bool command = selectedKind == ShortcutKind.Command;
             targetLabel.Text = selectedKind switch
             {
                 ShortcutKind.Website => "网址",
+                ShortcutKind.Command => "命令",
                 ShortcutKind.Folder => "所选文件夹",
                 _ => "所选应用或快捷方式",
             };
-            target.IsReadOnly = !website;
-            browse.Visibility = website ? Visibility.Collapsed : Visibility.Visible;
+            AutomationProperties.SetName(target, targetLabel.Text);
+            target.IsReadOnly = !website && !command;
+            browse.Visibility = website || command ? Visibility.Collapsed : Visibility.Visible;
+            commandSection.Visibility = command ? Visibility.Visible : Visibility.Collapsed;
             browserSection.Visibility = website ? Visibility.Visible : Visibility.Collapsed;
             if (website && !browsersLoaded)
             {
@@ -255,6 +291,7 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
                 {
                     ShortcutKind.Folder => "请选择一个现有文件夹。",
                     ShortcutKind.Website => "请输入以 http:// 或 https:// 开头的网址。",
+                    ShortcutKind.Command => "请输入一条命令，可包含参数。",
                     _ => "请选择现有应用或 Windows 快捷方式。",
                 };
                 return;
@@ -266,7 +303,13 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
                 formStatus.Text = "请选择现有浏览器程序，或使用系统默认浏览器。";
                 return;
             }
-            var item = new Shortcut(name.Text.Trim(), type, destination, browserPath);
+            string? workingDirectory = type == ShortcutKind.Command ? directory.Text.Trim().Trim('"') : null;
+            if (type == ShortcutKind.Command && CommandDirectory(workingDirectory) is null)
+            {
+                formStatus.Text = "请选择现有的工作目录，目录须在本地盘符或已映射的网络驱动器下。";
+                return;
+            }
+            var item = new Shortcut(name.Text.Trim(), type, destination, browserPath, workingDirectory);
             var items = store.Value.Shortcuts;
             int index = items.FindIndex(candidate => ReferenceEquals(candidate, existing));
             if (index < 0)
@@ -279,9 +322,20 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         }
     }
 
+    private static string? CommandDirectory(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return null;
+        string path = Environment.ExpandEnvironmentVariables(input);
+        // Command Prompt requires a drive-letter working directory, including mapped drives.
+        return path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
+            Path.IsPathFullyQualified(path) && Directory.Exists(path) ? path : null;
+    }
+
     private static bool TargetExists(ShortcutKind kind, string value) => kind switch
     {
         ShortcutKind.Website => Shortcut.IsWebsite(value),
+        ShortcutKind.Command => Shortcut.IsCommand(value),
         ShortcutKind.Folder => Path.IsPathFullyQualified(value) && Directory.Exists(value),
         ShortcutKind.Application => Path.IsPathFullyQualified(value) && File.Exists(value) &&
             new[] { ".exe", ".lnk", ".appref-ms" }.Contains(Path.GetExtension(value), StringComparer.OrdinalIgnoreCase),
@@ -290,11 +344,13 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
     private static string Glyph(ShortcutKind kind) => kind switch
     {
-        ShortcutKind.Application => "\uE756", ShortcutKind.Folder => "\uE8B7", _ => "\uE71B",
+        ShortcutKind.Application => "\uE756", ShortcutKind.Folder => "\uE8B7",
+        ShortcutKind.Command => "\uE7C5", _ => "\uE71B",
     };
 
     private static string KindLabel(ShortcutKind kind) => kind switch
     {
-        ShortcutKind.Application => "应用", ShortcutKind.Folder => "文件夹", _ => "网址",
+        ShortcutKind.Application => "应用", ShortcutKind.Folder => "文件夹",
+        ShortcutKind.Command => "命令行", _ => "网址",
     };
 }
