@@ -3,13 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
   <Application.Resources>
+    <ResourceDictionary>
+    <ResourceDictionary.MergedDictionaries>
+      <ResourceDictionary Source="PopupTheme.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
     <Style TargetType="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <DataTemplate x:Key="BrowserOptionTemplate">
-      <TextBlock Text="{Binding Name}" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
-    </DataTemplate>
     <Style TargetType="Button">
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
@@ -75,5 +76,6 @@
         </Setter.Value>
       </Setter>
     </Style>
+    </ResourceDictionary>
   </Application.Resources>
 </Application>

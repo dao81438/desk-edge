@@ -7,15 +7,11 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace DesktopPanel;
 
-internal sealed class SettingsWindow : Window
+internal sealed class SettingsWindow : ThemedWindow
 {
     private readonly PanelWindow panel;
     private readonly PreferencesStore store;
@@ -30,44 +26,18 @@ internal sealed class SettingsWindow : Window
     private readonly CheckBox locked;
     private readonly CheckBox pinned;
     private bool syncing;
-    private FrameworkElement? titleDragArea;
 
     public SettingsWindow(PanelWindow panel, PreferencesStore store, ThemeCatalog themes)
+        : base(panel, "面板设置", 632, 630, 520, 420, allowMinimize: true)
     {
         this.panel = panel;
         this.store = store;
         this.themes = themes;
-        Title = "面板设置";
         FontFamily = new FontFamily("Microsoft YaHei UI, Segoe UI");
-        Owner = panel;
-        ShowInTaskbar = false;
-        WindowStyle = WindowStyle.None;
-        AllowsTransparency = true;
-        Background = Brushes.Transparent;
-        ResizeMode = ResizeMode.CanResize;
-        Width = 632;
-        Height = 630;
-        MinWidth = 520;
-        MinHeight = 420;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        SourceInitialized += (_, _) =>
-        {
-            var handle = new WindowInteropHelper(this).Handle;
-            NativeWindow.Configure(handle, false);
-            HwndSource.FromHwnd(handle).AddHook(TitleHitTest);
-        };
-        Resources.MergedDictionaries.Add(new ResourceDictionary
-        {
-            Source = new Uri("/DesktopPanel;component/SettingsChrome.xaml", UriKind.Relative),
-        });
-        var buttonStyle = new Style(typeof(Button), (Style)Application.Current.FindResource(typeof(Button)));
-        buttonStyle.Setters.Add(new Setter(Control.BackgroundProperty, new DynamicResourceExtension("SettingsField")));
-        Resources[typeof(Button)] = buttonStyle;
 
-        var layout = new DockPanel { Margin = new Thickness(22, 16, 22, 16) };
+        var layout = new DockPanel();
         var header = Ui.Stack();
-        header.Children.Add(BuildTitleBar());
-        AddDivider(header, 13, 12);
         DockPanel.SetDock(header, Dock.Top);
         layout.Children.Add(header);
 
@@ -92,7 +62,7 @@ internal sealed class SettingsWindow : Window
         var marker = BuildAppearance("贴边位置提示", AppearanceLayer.EdgeMarker);
         syncEdgeMarker = marker.Sync;
         tones.Children.Add(marker.View);
-        appearance.Children.Add(SettingsBox(tones, false));
+        appearance.Children.Add(ThemedBox(tones, false));
 
         var window = Ui.Stack();
         window.Children.Add(Ui.Text("位置与显示", 16, true));
@@ -103,16 +73,16 @@ internal sealed class SettingsWindow : Window
         locked = AddToggle(general, "锁定位置", UpdateWindow);
         AddDivider(general, 0, 0);
         pinned = AddToggle(general, "始终置顶", UpdateWindow);
-        window.Children.Add(SettingsBox(general));
-        window.Children.Add(SettingsBox(BuildHotKey()));
-        window.Children.Add(SettingsBox(BuildAutoHide()));
-        window.Children.Add(SettingsBox(BuildAutoStart()));
+        window.Children.Add(ThemedBox(general));
+        window.Children.Add(ThemedBox(BuildHotKey()));
+        window.Children.Add(ThemedBox(BuildAutoHide()));
+        window.Children.Add(ThemedBox(BuildAutoStart()));
 
         var modules = Ui.Stack();
         modules.Children.Add(Ui.Text("模块顺序与显示", 16, true));
         Ui.Gap(modules);
         cardRows = Ui.Stack();
-        modules.Children.Add(SettingsBox(cardRows, false));
+        modules.Children.Add(ThemedBox(cardRows, false));
 
         status = Ui.Note("");
         DockPanel.SetDock(status, Dock.Bottom);
@@ -131,7 +101,7 @@ internal sealed class SettingsWindow : Window
         }
         header.Children.Add(Ui.Buttons(tabButtons));
         AddDivider(header, 11, 10);
-        Content = BuildFrame(layout);
+        SetBody(layout);
         ShowPage(0);
 
         void ShowPage(int index)
@@ -150,75 +120,6 @@ internal sealed class SettingsWindow : Window
         RenderCards();
     }
 
-    private FrameworkElement BuildFrame(UIElement content)
-    {
-        var frame = new Grid { Margin = new Thickness(10, 7, 10, 13) };
-        var shadow = new Border
-        {
-            Background = Brushes.Black, CornerRadius = new CornerRadius(20), IsHitTestVisible = false,
-            Effect = new DropShadowEffect { Color = Colors.Black, Opacity = 0.30, BlurRadius = 16, ShadowDepth = 5, Direction = 270 },
-        };
-        frame.Children.Add(shadow);
-        var shell = new Border { CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(1), Child = content };
-        shell.SetResourceReference(Border.BackgroundProperty, "SettingsWindowSurface");
-        shell.SetResourceReference(Border.BorderBrushProperty, "Border");
-        frame.Children.Add(shell);
-
-        var grip = new Thumb
-        {
-            Width = 19, Height = 19, HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 3, 3),
-            Style = (Style)FindResource("SettingsResizeGrip"),
-        };
-        AutomationProperties.SetName(grip, "调整设置窗口大小");
-        NativeWindow.Point origin = default;
-        double width = 0, height = 0, scaleX = 1, scaleY = 1;
-        grip.DragStarted += (_, _) =>
-        {
-            origin = NativeWindow.Cursor();
-            (width, height) = (ActualWidth, ActualHeight);
-            var dpi = VisualTreeHelper.GetDpi(this);
-            (scaleX, scaleY) = (dpi.DpiScaleX, dpi.DpiScaleY);
-        };
-        grip.DragDelta += (_, _) =>
-        {
-            var cursor = NativeWindow.Cursor();
-            Width = Math.Clamp(width + (cursor.X - origin.X) / scaleX, MinWidth, MaxWidth);
-            Height = Math.Clamp(height + (cursor.Y - origin.Y) / scaleY, MinHeight, MaxHeight);
-        };
-        frame.Children.Add(grip);
-        return frame;
-    }
-
-    private FrameworkElement BuildTitleBar()
-    {
-        using var stream = typeof(SettingsWindow).Assembly.GetManifestResourceStream("DesktopPanel.AppIcon")!;
-        var decoder = new IconBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-        var appIcon = new Image { Width = 29, Height = 29, Source = decoder.Frames.MinBy(frame => Math.Abs(frame.PixelWidth - 32)) };
-        var title = Ui.Buttons(appIcon, Ui.Text("面板设置", 19, true));
-        var dragArea = new Border { Child = title, Background = Brushes.Transparent, MinHeight = 39 };
-        titleDragArea = dragArea;
-        var minimize = Ui.IconButton("\uE921", "最小化设置窗口", () => WindowState = WindowState.Minimized);
-        var close = Ui.IconButton("\uE8BB", "关闭设置窗口", Close);
-        return Ui.Split(dragArea, Ui.Buttons(minimize, close));
-    }
-
-    private nint TitleHitTest(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
-    {
-        const int wmNcHitTest = 0x0084;
-        const int htCaption = 2;
-        if (message != wmNcHitTest || titleDragArea is not { IsLoaded: true } area)
-            return 0;
-
-        long screen = lParam.ToInt64();
-        var point = area.PointFromScreen(new Point(unchecked((short)screen), unchecked((short)(screen >> 16))));
-        if (point.X < 0 || point.Y < 0 || point.X >= area.ActualWidth || point.Y >= area.ActualHeight)
-            return 0;
-
-        handled = true;
-        return htCaption;
-    }
-
     private static Button ButtonWithIcon(string glyph, string name, Action click)
     {
         var button = Ui.Button(name, click);
@@ -228,20 +129,6 @@ internal sealed class SettingsWindow : Window
         label.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = button });
         button.Content = Ui.Buttons(icon, label);
         return button;
-    }
-
-    private static Border SettingsBox(UIElement child, bool spaced = true)
-    {
-        var box = Ui.Box(child, spaced);
-        box.SetResourceReference(Border.BackgroundProperty, "SettingsCard");
-        return box;
-    }
-
-    private static void AddDivider(Panel parent, double top, double bottom)
-    {
-        var divider = new Border { Height = 1, Margin = new Thickness(0, top, 0, bottom) };
-        divider.SetResourceReference(Border.BackgroundProperty, "SettingsDivider");
-        parent.Children.Add(divider);
     }
 
     public void SyncWindowOptions()
@@ -342,7 +229,7 @@ internal sealed class SettingsWindow : Window
         size.TextChanged += (_, _) => UpdatePreview();
         color.TextChanged += (_, _) => UpdatePreview();
         font.SelectionChanged += (_, _) => UpdatePreview();
-        return SettingsBox(body);
+        return ThemedBox(body);
 
         void Sync()
         {

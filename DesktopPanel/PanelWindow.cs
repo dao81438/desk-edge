@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -25,9 +26,11 @@ internal sealed class PanelWindow : Window
     private readonly DispatcherTimer autoHideTimer;
     private readonly DispatcherTimer hoverTimer;
     private readonly Forms.NotifyIcon tray;
+    private readonly ContextMenu trayMenu;
     private readonly System.IO.Stream programIconData;
     private readonly System.Drawing.Icon programIcon;
     private SettingsWindow? settings;
+    private ThemedWindow? alarmWindow;
     private FrameworkElement? dragHandle;
     private Border? collapsedHandle;
     private Border? edgeMarker;
@@ -69,19 +72,24 @@ internal sealed class PanelWindow : Window
         Register(new ConnectionCard(() => OpenCard("connections")));
         Register(new DeviceCard(() => OpenCard("device")));
 
-        var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("展开桌面控制", null, (_, _) => Dispatcher.InvokeAsync(ShowPanel));
-        menu.Items.Add("面板设置", null, (_, _) => Dispatcher.InvokeAsync(OpenSettings));
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("退出", null, (_, _) => Dispatcher.InvokeAsync(Exit));
+        trayMenu = new ContextMenu { Placement = PlacementMode.MousePoint, PlacementTarget = this, HasDropShadow = false };
+        trayMenu.Items.Add(TrayAction("展开桌面控制", ShowPanel));
+        trayMenu.Items.Add(TrayAction("面板设置", OpenSettings));
+        trayMenu.Items.Add(new Separator());
+        trayMenu.Items.Add(TrayAction("退出", Exit));
         programIconData = typeof(PanelWindow).Assembly.GetManifestResourceStream("DesktopPanel.AppIcon")!;
         programIcon = new System.Drawing.Icon(programIconData, Forms.SystemInformation.SmallIconSize);
         tray = new Forms.NotifyIcon
         {
             Text = "桌面控制", Icon = programIcon,
-            ContextMenuStrip = menu, Visible = true,
+            Visible = true,
         };
         tray.DoubleClick += (_, _) => Dispatcher.InvokeAsync(ShowPanel);
+        tray.MouseUp += (_, args) =>
+        {
+            if (args.Button == Forms.MouseButtons.Right)
+                _ = Dispatcher.InvokeAsync(() => trayMenu.IsOpen = !trayMenu.IsOpen);
+        };
 
         SourceInitialized += (_, _) =>
         {
@@ -133,7 +141,51 @@ internal sealed class PanelWindow : Window
         Render();
     }
 
-    private void NotifyClock(string title, string text) => tray.ShowBalloonTip(6000, title, text, Forms.ToolTipIcon.Info);
+    private MenuItem TrayAction(string title, Action action)
+    {
+        var item = new MenuItem { Header = title };
+        item.Click += (_, _) => Dispatcher.InvokeAsync(action);
+        return item;
+    }
+
+    private void NotifyClock(string title, string text)
+    {
+        alarmWindow?.Close();
+        var window = new ThemedWindow(this, title, 345, 160, 315, 115, resizable: false, activate: false)
+        {
+            Topmost = true,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Opacity = 0,
+        };
+        window.SetBody(Ui.Note(text));
+        var timeout = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromSeconds(6) };
+        timeout.Tick += (_, _) => window.Close();
+        window.Closed += (_, _) =>
+        {
+            timeout.Stop();
+            alarmWindow = null;
+        };
+        void Place()
+        {
+            var handle = new WindowInteropHelper(window).Handle;
+            if (handle == 0 || NativeWindow.FindScreen(Options.Placement.Monitor) is not { } screen)
+                return;
+            var rect = NativeWindow.Bounds(handle);
+            int inset = (int)Math.Round(12 * screen.Scale);
+            NativeWindow.Move(handle, Math.Max(screen.Work.Left, screen.Work.Right - rect.Width - inset),
+                Math.Max(screen.Work.Top, screen.Work.Bottom - rect.Height - inset));
+        }
+        window.SizeChanged += (_, _) => Place();
+        window.Loaded += (_, _) =>
+        {
+            Place();
+            window.Opacity = 1;
+            timeout.Start();
+        };
+        alarmWindow = window;
+        window.Show();
+    }
 
     internal IEnumerable<IPanelCard> OrderedCards => Options.CardOrder.Where(cards.ContainsKey).Select(id => cards[id])
         .Concat(cards.Values.Where(card => !Options.CardOrder.Contains(card.Id)));
@@ -710,8 +762,9 @@ internal sealed class PanelWindow : Window
         if (hotKeyId != 0)
             NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
         tray.Visible = false;
-        tray.ContextMenuStrip?.Dispose();
+        trayMenu.IsOpen = false;
         tray.Dispose();
+        alarmWindow?.Close();
         programIcon.Dispose();
         programIconData.Dispose();
         foreach (var card in cards.Values)

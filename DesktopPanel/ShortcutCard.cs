@@ -5,13 +5,11 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.Win32;
 
 namespace DesktopPanel;
 
 internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, Action rebuild, Action save) : PanelCard("shortcuts", "快捷启动")
 {
-    private const string FileFilter = "应用或 Windows 快捷方式 (*.exe;*.lnk;*.appref-ms)|*.exe;*.lnk;*.appref-ms";
     private TextBlock? status;
 
     public override FrameworkElement Build(bool detailed)
@@ -111,17 +109,13 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
     private void Edit(Shortcut? existing)
     {
-        var dialog = new Window
+        var dialog = new ThemedWindow(Application.Current.MainWindow,
+            existing is null ? "添加快捷方式" : "编辑快捷方式", 505, 415, 450, 325)
         {
-            Title = existing is null ? "添加快捷方式" : "编辑快捷方式", Width = 424, SizeToContent = SizeToContent.Height,
-            ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = Application.Current.MainWindow, ShowInTaskbar = false, FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI"),
+            SizeToContent = SizeToContent.Height,
         };
-        dialog.SetResourceReference(Window.BackgroundProperty, "SettingsSurface");
-        dialog.SourceInitialized += (_, _) => NativeWindow.Configure(new System.Windows.Interop.WindowInteropHelper(dialog).Handle, false);
 
         var editor = Ui.Stack();
-        editor.Margin = new Thickness(17);
         var selectedKind = existing?.Kind ?? ShortcutKind.Application;
         var targets = new System.Collections.Generic.Dictionary<ShortcutKind, string>();
         var kinds = Ui.Buttons();
@@ -137,7 +131,7 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         var browser = new ComboBox
         {
             ItemsSource = browserOptions,
-            ItemTemplate = (DataTemplate)Application.Current.FindResource("BrowserOptionTemplate"),
+            DisplayMemberPath = nameof(BrowserChoice.Name),
             MinHeight = 30,
         };
         System.Windows.Automation.AutomationProperties.SetName(browser, "网址浏览器");
@@ -194,7 +188,7 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
             editor.Children.Add(actions);
         }
         UpdateTarget();
-        dialog.Content = editor;
+        dialog.SetBody(editor);
         dialog.ShowDialog();
 
         void UpdateTarget()
@@ -221,12 +215,9 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
         void PickBrowser()
         {
-            var files = new OpenFileDialog
-            {
-                Title = "选择浏览器程序", Filter = "可执行程序 (*.exe)|*.exe", CheckFileExists = true,
-            };
-            if (files.ShowDialog(dialog) == true)
-                SelectBrowser(files.FileName);
+            string? initial = (browser.SelectedItem as BrowserChoice)?.Path;
+            if (PathPickerWindow.Pick(dialog, PathPickerKind.Browser, initial) is { } path)
+                SelectBrowser(path);
         }
 
         void SelectBrowser(string? path)
@@ -242,18 +233,9 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
         void Browse()
         {
-            if (selectedKind == ShortcutKind.Folder)
-            {
-                var folders = new OpenFolderDialog { Title = "选择文件夹" };
-                if (folders.ShowDialog(dialog) == true)
-                    target.Text = folders.FolderName;
-            }
-            else
-            {
-                var files = new OpenFileDialog { Title = "选择应用或快捷方式", Filter = FileFilter, CheckFileExists = true, DereferenceLinks = false };
-                if (files.ShowDialog(dialog) == true)
-                    target.Text = files.FileName;
-            }
+            var kind = selectedKind == ShortcutKind.Folder ? PathPickerKind.Folder : PathPickerKind.Application;
+            if (PathPickerWindow.Pick(dialog, kind, target.Text) is { } path)
+                target.Text = path;
             if (string.IsNullOrWhiteSpace(name.Text) && target.Text.Length > 0)
                 name.Text = Path.GetFileNameWithoutExtension(Path.TrimEndingDirectorySeparator(target.Text));
         }

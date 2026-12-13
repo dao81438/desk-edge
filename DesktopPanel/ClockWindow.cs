@@ -4,13 +4,12 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Interop;
 
 namespace DesktopPanel;
 
 internal enum ClockPage { Timer, Memos, Calendar }
 
-internal sealed class ClockWindow : Window
+internal sealed class ClockWindow : ThemedWindow
 {
     private readonly PreferencesStore store;
     private readonly Action alarmChanged;
@@ -18,30 +17,21 @@ internal sealed class ClockWindow : Window
     private readonly TextBlock status = Ui.Note("");
 
     public ClockWindow(Window owner, PreferencesStore store, ClockPage page, Action alarmChanged)
+        : base(owner, page switch { ClockPage.Timer => "定时提醒", ClockPage.Memos => "备忘录", _ => "日历" },
+            page == ClockPage.Calendar ? 645 : 475,
+            page switch { ClockPage.Calendar => 685, ClockPage.Memos => 555, _ => 380 },
+            page == ClockPage.Calendar ? 430 : 365, 300)
     {
         this.store = store;
         this.alarmChanged = alarmChanged;
-        Owner = owner;
-        Title = page switch { ClockPage.Timer => "定时提醒", ClockPage.Memos => "备忘录", _ => "日历" };
-        Width = page == ClockPage.Calendar ? 625 : 455;
-        Height = page switch { ClockPage.Calendar => 648, ClockPage.Memos => 530, _ => 345 };
-        MinWidth = page == ClockPage.Calendar ? 410 : 345;
-        MinHeight = 300;
-        ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        SourceInitialized += (_, _) => NativeWindow.Configure(new WindowInteropHelper(this).Handle, false);
-        SetResourceReference(BackgroundProperty, "SettingsSurface");
-        FontFamily = owner.FontFamily;
         var content = Ui.Stack();
-        content.Margin = new Thickness(19, 15, 19, 15);
-        content.Children.Add(Ui.Text(Title, 21, true));
-        Ui.Gap(content, 10);
         content.Children.Add(page switch
         {
             ClockPage.Timer => BuildTimer(), ClockPage.Memos => BuildMemos(), _ => BuildCalendar(),
         });
         content.Children.Add(status);
-        Content = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        SetBody(new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
     }
 
     private FrameworkElement BuildTimer()
@@ -76,7 +66,7 @@ internal sealed class ClockWindow : Window
             value.Text = duration ? "25" : DateTime.Now.AddMinutes(15).ToString("HH:mm", CultureInfo.InvariantCulture);
         };
         Sync();
-        return Ui.Box(body);
+        return ThemedBox(body);
 
         void Sync()
         {
@@ -169,7 +159,7 @@ internal sealed class ClockWindow : Window
                 int index = i;
                 var text = Ui.Note(store.Value.Memos[index]);
                 text.Margin = new Thickness(0, 0, 6, 0);
-                list.Children.Add(Ui.Box(Ui.Split(text, Ui.Buttons(
+                list.Children.Add(ThemedBox(Ui.Split(text, Ui.Buttons(
                     Ui.Button("编辑", () => Edit(index)), Ui.Button("删除", () => Remove(index))))));
             }
         }
