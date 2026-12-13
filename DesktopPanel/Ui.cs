@@ -58,7 +58,8 @@ internal static class Ui
         "audio" => "\uE767",
         "shortcuts" => "\uE756",
         "connections" => "\uE701",
-        _ => "\uE950",
+        "device" => "\uE950",
+        _ => "\uEA86",
     };
 
     public static Button Button(string caption, Action click, bool primary = false)

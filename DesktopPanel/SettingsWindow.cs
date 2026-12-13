@@ -89,10 +89,16 @@ internal sealed class SettingsWindow : ThemedWindow
         layout.Children.Add(status);
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         layout.Children.Add(scroll);
-        Button[] tabButtons = new Button[3];
-        FrameworkElement[] pages = [appearance, window, modules];
-        string[] titles = ["外观", "窗口", "模块"];
-        string[] icons = ["\uE70F", "\uE737", "\uE80A"];
+        var extensions = new ExtensionsPage(panel, store, RenderCards, message =>
+        {
+            if (scroll.Content is ExtensionsPage)
+                status.Text = message;
+        });
+        Closed += (_, _) => extensions.Dispose();
+        FrameworkElement[] pages = [appearance, window, modules, extensions];
+        string[] titles = ["外观", "窗口", "模块", "扩展"];
+        string[] icons = ["\uE70F", "\uE737", "\uE80A", "\uEA86"];
+        var tabButtons = new Button[pages.Length];
         for (int i = 0; i < titles.Length; i++)
         {
             int page = i;
@@ -107,6 +113,8 @@ internal sealed class SettingsWindow : ThemedWindow
         void ShowPage(int index)
         {
             scroll.Content = pages[index];
+            if (pages[index] == extensions)
+                extensions.LoadCatalog();
             scroll.ScrollToTop();
             status.Text = "";
             for (int i = 0; i < tabButtons.Length; i++)
@@ -365,20 +373,20 @@ internal sealed class SettingsWindow : ThemedWindow
     private FrameworkElement BuildHotKey()
     {
         var section = Ui.Stack();
-        var title = Ui.Text("展开快捷键", 14, true);
+        var title = Ui.Text("展开 / 收起快捷键", 14, true);
         var hint = Ui.Note("");
         var capture = new TextBox
         {
             IsReadOnly = true, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center,
         };
-        AutomationProperties.SetName(capture, "输入展开快捷键组合");
+        AutomationProperties.SetName(capture, "输入展开 / 收起快捷键组合");
         var clear = new Button();
         Ui.SetCaption(clear, "清除");
         clear.Click += (_, _) =>
         {
             panel.SetOpenHotKey(null);
             Update();
-            hint.Text = "展开快捷键已关闭。";
+            hint.Text = "展开 / 收起快捷键已关闭。";
         };
         capture.Width = 206;
         section.Children.Add(Ui.Split(title, Ui.Buttons(capture, clear)));
@@ -408,7 +416,7 @@ internal sealed class SettingsWindow : ThemedWindow
             }
 
             Update();
-            hint.Text = "已设置。按此快捷键可展开面板。";
+            hint.Text = "已设置。按一下展开，再按一下收起。";
         };
         Update();
         return section;
@@ -420,7 +428,7 @@ internal sealed class SettingsWindow : ThemedWindow
             clear.IsEnabled = current is not null;
             hint.Text = current is not null && !panel.HasOpenHotKey
                 ? "已保存的快捷键当前无法注册，请重新设置。"
-                : "";
+                : "按一下展开，再按一下收起。";
         }
     }
 

@@ -71,6 +71,8 @@ internal sealed class PanelWindow : Window
         Register(new ShortcutCard(store, () => OpenCard("shortcuts"), Render, Save));
         Register(new ConnectionCard(() => OpenCard("connections")));
         Register(new DeviceCard(() => OpenCard("device")));
+        foreach (var extension in Options.Extensions)
+            Register(new ExtensionCard(extension.Manifest, Options, Save));
 
         trayMenu = new ContextMenu { Placement = PlacementMode.MousePoint, PlacementTarget = this, HasDropShadow = false };
         trayMenu.Items.Add(TrayAction("展开桌面控制", ShowPanel));
@@ -251,11 +253,12 @@ internal sealed class PanelWindow : Window
         handle.MouseLeftButtonDown += BeginMove;
         handle.MouseLeftButtonUp += EndMove;
 
-        var tabs = Ui.Buttons(handle);
+        var tabs = new WrapPanel();
+        tabs.Children.Add(handle);
         foreach (var card in OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)))
         {
             var button = Ui.IconButton(Ui.ModuleGlyph(card.Id), card.Title, () => SelectModule(card.Id), activeCard == card.Id);
-            button.Margin = new Thickness(5, 0, 0, 0);
+            button.Margin = new Thickness(5, 0, 0, 4);
             tabs.Children.Add(button);
         }
         tabs.Margin = new Thickness(0, 1, 0, 12);
@@ -503,6 +506,43 @@ internal sealed class PanelWindow : Window
         Save();
     }
 
+    internal bool SetExtension(InstalledExtension extension, bool remove)
+    {
+        string id = extension.Manifest.CardId;
+        var previous = Options.Extensions;
+        var next = previous.ToList();
+        int index = next.FindIndex(item => item.Manifest.CardId == id);
+        if (remove)
+        {
+            if (index < 0)
+                return true;
+            next.RemoveAt(index);
+        }
+        else if (index < 0)
+            next.Add(extension);
+        else
+            next[index] = extension;
+
+        Options.Extensions = next;
+        if (!store.Save())
+        {
+            Options.Extensions = previous;
+            return false;
+        }
+
+        if (cards.Remove(id, out var old))
+            old.Dispose();
+        if (!remove)
+            Register(new ExtensionCard(extension.Manifest, Options, Save));
+        else if (activeCard == id)
+        {
+            activeCard = "clock";
+            detailed = false;
+        }
+        Render();
+        return true;
+    }
+
     private void OpenCard(string id)
     {
         activeCard = id;
@@ -566,6 +606,19 @@ internal sealed class PanelWindow : Window
         NativeWindow.Raise(hwnd, Options.Pinned);
     }
 
+    private void TogglePanel()
+    {
+        if (Options.Collapsed)
+        {
+            ShowPanel();
+            return;
+        }
+        if (dragging)
+            CompleteMove();
+        automaticCollapsePoint = null;
+        Collapse();
+    }
+
     private nint WindowProc(nint window, int messageId, nint wParam, nint lParam, ref bool handled)
     {
         if (messageId == NativeWindow.MouseActivate)
@@ -576,7 +629,7 @@ internal sealed class PanelWindow : Window
         if (messageId == NativeWindow.HotKeyMessage && hotKeyId != 0 && wParam == hotKeyId)
         {
             handled = true;
-            ShowPanel();
+            TogglePanel();
         }
         if (messageId == NativeWindow.EnableChange)
             _ = Dispatcher.InvokeAsync(RestartAutoHide, DispatcherPriority.Background);

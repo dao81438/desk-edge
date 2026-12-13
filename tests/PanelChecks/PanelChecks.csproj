@@ -8,9 +8,12 @@
   <ItemGroup>
     <Compile Include="../../DesktopPanel/AutoStart.cs" Link="AutoStart.cs" />
     <Compile Include="../../DesktopPanel/NativeWindow.cs" Link="NativeWindow.cs" />
+    <Compile Include="../../DesktopPanel/ExtensionManifest.cs" Link="ExtensionManifest.cs" />
     <Compile Include="../../DesktopPanel/Preferences.cs" Link="Preferences.cs" />
     <Compile Include="../../DesktopPanel/Wifi.cs" Link="Wifi.cs" />
     <Compile Include="../../DesktopPanel/ThemeDefinition.cs" Link="ThemeDefinition.cs" />
+    <EmbeddedResource Include="../../extensions/catalog.json" LogicalName="ExtensionCatalog.json" />
+    <EmbeddedResource Include="../../extensions/examples/focus-checklist.json" LogicalName="ExampleExtension.json" />
     <EmbeddedResource Include="../../DesktopPanel/Themes/*.json" LogicalName="DesktopPanel.Themes.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

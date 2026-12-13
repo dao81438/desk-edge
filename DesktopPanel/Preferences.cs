@@ -139,6 +139,8 @@ internal sealed class Preferences
     public List<string> CardOrder { get; set; } = new();
     public HashSet<string> HiddenCards { get; set; } = new(StringComparer.Ordinal) { "device" };
     public List<Shortcut> Shortcuts { get; set; } = new();
+    public List<InstalledExtension> Extensions { get; set; } = new();
+    public Dictionary<string, HashSet<string>> ExtensionChecklist { get; set; } = new(StringComparer.Ordinal);
 }
 
 internal sealed class PreferencesStore
@@ -177,6 +179,10 @@ internal sealed class PreferencesStore
         Value.CardOrder = (Value.CardOrder ?? new()).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
         Value.HiddenCards ??= new(StringComparer.Ordinal) { "device" };
         Value.HiddenCards.Remove("clock");
+        Value.Extensions = (Value.Extensions ?? []).Where(item => item is { IsValid: true })
+            .DistinctBy(item => item.Manifest.Id).ToList();
+        Value.ExtensionChecklist = (Value.ExtensionChecklist ?? []).Where(item => item.Value is not null)
+            .ToDictionary(StringComparer.Ordinal);
         Value.Shortcuts = (Value.Shortcuts ?? new()).Where(item => item is not null &&
             !string.IsNullOrWhiteSpace(item.Title) && !string.IsNullOrWhiteSpace(item.Target) && Enum.IsDefined(item.Kind)).ToList();
     }

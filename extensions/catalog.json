@@ -1,0 +1,11 @@
+[
+  {
+    "name": "专注检查单",
+    "description": "记录开始专注前的三件事，勾选结果保存在当前设备。",
+    "source": {
+      "repository": "https://github.com/dao81438/desk-edge",
+      "revision": "main",
+      "manifestPath": "extensions/examples/focus-checklist.json"
+    }
+  }
+]

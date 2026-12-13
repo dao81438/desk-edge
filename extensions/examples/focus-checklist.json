@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "desk-edge-focus-checklist",
+  "name": "专注检查单",
+  "description": "记录开始专注前的三件事，勾选结果保存在当前设备。",
+  "text": "开始之前，确认下面三项。",
+  "checklist": [
+    { "id": "task", "label": "确定这次要完成的一件事" },
+    { "id": "materials", "label": "准备好需要的资料" },
+    { "id": "notifications", "label": "处理会打断专注的通知" }
+  ]
+}

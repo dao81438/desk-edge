@@ -51,6 +51,23 @@ Equal(now.Date.AddHours(22), ClockSchedule.NextLocalTime(now, new TimeOnly(22, 0
 Equal(now.Date.AddDays(1).AddHours(9), ClockSchedule.NextLocalTime(now, new TimeOnly(9, 0)), "past time fires tomorrow");
 Equal(new PanelTypeface(null, null, 13), new PanelTypeface(null, "invalid", 100).Normalized(), "invalid font appearance uses defaults");
 
+var catalog = ExtensionRepository.ParseCatalog(ReadResource("ExtensionCatalog.json"));
+var example = ExtensionRepository.ParseManifest(ReadResource("ExampleExtension.json"));
+var source = catalog.Single().Source;
+Equal("https://raw.githubusercontent.com/dao81438/desk-edge/main/extensions/examples/focus-checklist.json",
+    source.RawUri.AbsoluteUri, "curated GitHub source resolves directly to the manifest");
+Equal(new ExtensionSource("https://github.com/owner/repo", "HEAD", "desk-edge-extension.json"),
+    ExtensionSource.Parse("https://github.com/owner/repo.git", "", ""), "repository shorthand resolves to the default branch");
+Equal<ExtensionSource?>(null, ExtensionSource.Parse("https://github.com.example.org/owner/repo", "", ""),
+    "only public GitHub sources are accepted");
+Equal<ExtensionSource?>(null, ExtensionSource.Parse("https://github.com/owner/repo", "main", "../escape.json"),
+    "repository path traversal is rejected");
+Equal(false, (example with { SchemaVersion = 2 }).IsValid, "unsupported extension schema is rejected");
+Equal(false, (example with { Links = [new("Local executable", "file:///C:/app.exe")] }).IsValid,
+    "extension links cannot execute local programs");
+Equal(false, (example with { Checklist = [new("same", "One"), new("same", "Two")] }).IsValid,
+    "checklist entries need stable unique IDs");
+
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {
@@ -78,9 +95,14 @@ try
     store.Value.CardOrder = ["connections", "audio", "media"];
     store.Value.Player = "music.example";
     store.Value.Shortcuts.Add(new Shortcut("Project", ShortcutKind.Website, "https://example.org/", @"C:\Apps\Browser\Browser.exe"));
+    store.Value.Extensions.Add(new(source, example));
+    store.Value.ExtensionChecklist[example.Id] = ["task"];
     Equal(true, store.Save(), "write configuration");
     var loaded = new PreferencesStore(temp).Value;
     Equal("light", loaded.Theme, "theme round trip");
+    Equal(source, loaded.Extensions.Single().Source, "installed source round trip");
+    Equal(example.CardId, loaded.Extensions.Single().Manifest.CardId, "extension module remains available offline");
+    Equal(true, loaded.ExtensionChecklist[example.Id].SetEquals(["task"]), "checklist selection round trip");
     Equal(store.Value.Typeface, loaded.Typeface, "custom font round trip");
     Equal(store.Value.Alarm, loaded.Alarm, "clock alarm round trip");
     Equal("带中文的备忘", loaded.Memos.Single(), "memo round trip");
@@ -154,7 +176,15 @@ if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("PANEL_TES
     }
     Equal(false, AutoStart.Read().Enabled, "autostart is off after removal");
 }
-Console.WriteLine("Panel checks passed: placement, hover, auto-hide settings, global shortcut settings, appearance, clock, calendar, browser shortcuts, themes and Wi-Fi struct layouts.");
+Console.WriteLine("Panel checks passed: placement, hover, auto-hide settings, global shortcut settings, appearance, clock, calendar, browser shortcuts, GitHub extensions, themes and Wi-Fi struct layouts.");
+
+static byte[] ReadResource(string name)
+{
+    using var stream = typeof(ExtensionManifest).Assembly.GetManifestResourceStream(name)!;
+    using var buffer = new MemoryStream();
+    stream.CopyTo(buffer);
+    return buffer.ToArray();
+}
 
 static ThemeDefinition ReadTheme(string name)
 {
