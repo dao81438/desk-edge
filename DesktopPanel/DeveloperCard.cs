@@ -174,6 +174,8 @@ internal sealed class SnippetWindow : ThemedWindow
         Ui.SetButtonTheme(save, true);
         Snippet? current = null;
         bool confirming = false;
+        bool modified = false;
+        string originalInput = "";
         var create = new Button();
         var discard = new Button();
         Ui.SetCaption(create, "新建");
@@ -197,7 +199,13 @@ internal sealed class SnippetWindow : ThemedWindow
         layout.Children.Add(code);
         SetBody(layout);
 
-
+        Closing += (_, args) =>
+        {
+            if (!modified || DialogResult == true)
+                return;
+            args.Cancel = true;
+            feedback.Text = "有未保存的修改。请先保存或点击「放弃修改」。";
+        };
         search.TextChanged += (_, _) => Filter();
         list.SelectionChanged += (_, _) =>
         {
@@ -207,8 +215,8 @@ internal sealed class SnippetWindow : ThemedWindow
         name.TextChanged += (_, _) => Update();
         code.TextChanged += (_, _) => Update();
         Filter();
-        Edit(null);
-        code.Text = initial ?? "";
+        originalInput = initial ?? "";
+        code.Text = originalInput;
         Loaded += (_, _) => { if (initial is null) search.Focus(); else name.Focus(); };
 
         void Filter()
@@ -228,14 +236,16 @@ internal sealed class SnippetWindow : ThemedWindow
             remove.IsEnabled = current is not null;
             copy.IsEnabled = insert.IsEnabled = code.Text.Length > 0;
             save.IsEnabled = copy.IsEnabled && !string.IsNullOrWhiteSpace(name.Text);
-            bool dirty = name.Text != (current?.Name ?? "") || code.Text != (current?.Body ?? "");
-            discard.IsEnabled = dirty;
-            create.IsEnabled = search.IsEnabled = list.IsEnabled = !dirty;
-            feedback.Text = dirty ? "保存或放弃修改后，可切换片段。" : "";
+            modified = name.Text != (current?.Name ?? "") || code.Text != (current?.Body ?? originalInput);
+            bool draft = modified || originalInput.Length > 0;
+            discard.IsEnabled = draft;
+            create.IsEnabled = search.IsEnabled = list.IsEnabled = !draft;
+            feedback.Text = draft ? "保存或放弃修改后，可切换片段。" : "";
         }
 
         void Edit(Snippet? item)
         {
+            originalInput = "";
             current = item;
             if (item is null)
                 list.SelectedIndex = -1;
