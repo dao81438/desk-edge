@@ -157,6 +157,7 @@ internal sealed class PreferencesStore
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     public static string Root { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DesktopPanel");
     private readonly string filePath;
+    private bool invalidJson;
     public Preferences Value { get; }
 
     public PreferencesStore(string? directory = null)
@@ -164,9 +165,14 @@ internal sealed class PreferencesStore
         filePath = Path.Combine(directory ?? Root, "settings.json");
         try
         {
-            Value = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(filePath), Json) ?? new();
+            Value = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(filePath), Json) ?? throw new JsonException();
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        catch (JsonException)
+        {
+            invalidJson = true;
+            Value = new();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             Value = new();
         }
@@ -212,7 +218,14 @@ internal sealed class PreferencesStore
         {
             Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
             File.WriteAllText(temp, JsonSerializer.Serialize(Value, Json));
-            File.Move(temp, filePath, true);
+            if (invalidJson)
+            {
+                string backup = Path.Combine(Path.GetDirectoryName(filePath)!, $"settings.invalid-{Guid.NewGuid():N}.json");
+                File.Replace(temp, filePath, backup);
+                invalidJson = false;
+            }
+            else
+                File.Move(temp, filePath, true);
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

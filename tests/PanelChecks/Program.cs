@@ -172,7 +172,16 @@ try
     Equal(false, Shortcut.IsCommand("dir\r\n"), "reject multiline commands");
     Equal(false, File.Exists(Path.Combine(temp, "settings.json.tmp")), "atomic save cleans temporary file");
     File.WriteAllText(Path.Combine(temp, "settings.json"), "invalid JSON");
-    Equal("dark", new PreferencesStore(temp).Value.Theme, "corrupt configuration defaults");
+    var damaged = new PreferencesStore(temp);
+    Equal("dark", damaged.Value.Theme, "corrupt configuration defaults");
+    damaged.Value.ClockDraft = "recovered session";
+    Equal(true, damaged.Save(), "new preferences after malformed JSON");
+    var backups = Directory.GetFiles(temp, "settings.invalid-*.json");
+    Equal(1, backups.Length, "retain damaged settings before saving defaults");
+    Equal("invalid JSON", File.ReadAllText(backups.Single()), "original data kept verbatim");
+    Equal("recovered session", new PreferencesStore(temp).Value.ClockDraft, "new settings remain readable");
+    Equal(true, damaged.Save(), "subsequent save");
+    Equal(1, Directory.GetFiles(temp, "settings.invalid-*.json").Length, "one backup per malformed file");
     File.WriteAllText(Path.Combine(temp, "settings.json"), """{"Placement":null,"CardOrder":["audio","audio",null],"HiddenCards":null,"Shortcuts":[null]}""");
     var repaired = new PreferencesStore(temp).Value;
     Equal(new Placement(), repaired.Placement, "null placement recovery");
