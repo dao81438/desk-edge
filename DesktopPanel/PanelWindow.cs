@@ -265,6 +265,18 @@ internal sealed class PanelWindow : Window
         RestartRefresh();
     }
 
+    private static Button ToolbarButton(string glyph, string caption, Action click, bool selected = false)
+    {
+        var button = Ui.IconButton(glyph, caption, click, selected);
+        button.BorderBrush = Brushes.Transparent;
+        if (!selected)
+        {
+            button.Background = Brushes.Transparent;
+            button.SetResourceReference(Control.ForegroundProperty, "Muted");
+        }
+        return button;
+    }
+
     private FrameworkElement BuildHeader()
     {
         var grip = Ui.Icon("\uE759", 15);
@@ -282,26 +294,27 @@ internal sealed class PanelWindow : Window
         tabs.Children.Add(handle);
         foreach (var card in OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)))
         {
-            var button = Ui.IconButton(Ui.ModuleGlyph(card.Id), card.Title, () => SelectModule(card.Id), activeCard == card.Id);
+            var button = ToolbarButton(Ui.ModuleGlyph(card.Id), card.Title, () => SelectModule(card.Id), activeCard == card.Id);
+            button.Width = 44;
             button.Margin = new Thickness(5, 0, 0, 4);
             tabs.Children.Add(button);
         }
-        tabs.Margin = new Thickness(0, 1, 0, 12);
+        tabs.Margin = new Thickness(0, 1, 0, 6);
         return tabs;
     }
 
     private FrameworkElement BuildFooter()
     {
         var actions = Ui.Buttons(
-            Ui.IconButton("\uE718", Options.Pinned ? "取消始终置顶" : "始终置顶",
+            ToolbarButton("\uE718", Options.Pinned ? "取消始终置顶" : "始终置顶",
                 () => UpdateWindow(Options.Snap, Options.Locked, !Options.Pinned), Options.Pinned),
-            Ui.IconButton(Options.Locked ? "\uE72E" : "\uE785", Options.Locked ? "解锁位置" : "锁定位置",
+            ToolbarButton(Options.Locked ? "\uE72E" : "\uE785", Options.Locked ? "解锁位置" : "锁定位置",
                 () => UpdateWindow(Options.Snap, !Options.Locked, Options.Pinned), Options.Locked),
-            Ui.IconButton("\uE76C", "收起到屏幕边缘", Collapse));
-        var settingsButton = Ui.IconButton("\uE713", "面板设置", OpenSettings);
-        var navigation = Ui.Buttons(settingsButton, Ui.IconButton("\uE721", "快速搜索", OpenSearch));
+            ToolbarButton("\uE76C", "收起到屏幕边缘", Collapse));
+        var settingsButton = ToolbarButton("\uE713", "面板设置", OpenSettings);
+        var navigation = Ui.Buttons(settingsButton, ToolbarButton("\uE721", "快速搜索", OpenSearch));
         if (detailed)
-            navigation.Children.Add(Ui.IconButton("\uE72B", "返回模块概览", () => SelectModule(activeCard)));
+            navigation.Children.Add(ToolbarButton("\uE72B", "返回模块概览", () => SelectModule(activeCard)));
         return Ui.Split(navigation, actions);
     }
 
