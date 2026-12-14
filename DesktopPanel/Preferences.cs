@@ -159,6 +159,7 @@ internal sealed class PreferencesStore
     private readonly string filePath;
     private bool invalidJson;
     public Preferences Value { get; }
+    public bool ReadOnly { get; }
 
     public PreferencesStore(string? directory = null)
     {
@@ -172,8 +173,13 @@ internal sealed class PreferencesStore
             invalidJson = true;
             Value = new();
         }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
+        {
+            Value = new();
+        }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            ReadOnly = true;
             Value = new();
         }
 
@@ -213,6 +219,8 @@ internal sealed class PreferencesStore
 
     public bool Save()
     {
+        if (ReadOnly)
+            return false;
         string temp = filePath + ".tmp";
         try
         {

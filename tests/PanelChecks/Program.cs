@@ -171,6 +171,12 @@ try
     Equal(true, Shortcut.IsCommand("echo done & dir /b"), "a command retains shell operators");
     Equal(false, Shortcut.IsCommand("dir\r\n"), "reject multiline commands");
     Equal(false, File.Exists(Path.Combine(temp, "settings.json.tmp")), "atomic save cleans temporary file");
+    PreferencesStore lockedStore;
+    using (File.Open(Path.Combine(temp, "settings.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        lockedStore = new PreferencesStore(temp);
+    Equal(true, lockedStore.ReadOnly, "read error marks session read-only");
+    Equal(false, lockedStore.Save(), "startup read failure must not overwrite settings after unlock");
+    Equal(store.Value.ClockDraft, new PreferencesStore(temp).Value.ClockDraft, "original draft survives lock");
     File.WriteAllText(Path.Combine(temp, "settings.json"), "invalid JSON");
     var damaged = new PreferencesStore(temp);
     Equal("dark", damaged.Value.Theme, "corrupt configuration defaults");

@@ -228,8 +228,8 @@ internal sealed class PanelWindow : Window
         container.Children.Add(header);
 
         var footer = Ui.Stack(4);
-        message = Ui.Note("");
-        message.Visibility = Visibility.Collapsed;
+        message = Ui.Note(store.ReadOnly ? "设置读取失败，本次更改无法保存。请解除文件占用或检查权限后重启。" : "");
+        message.Visibility = store.ReadOnly ? Visibility.Visible : Visibility.Collapsed;
         footer.Children.Add(message);
         footer.Children.Add(BuildFooter());
         DockPanel.SetDock(footer, Dock.Bottom);
@@ -509,7 +509,7 @@ internal sealed class PanelWindow : Window
 
     internal void Save()
     {
-        if (!store.Save() && message is not null)
+        if (!store.Save() && !store.ReadOnly && message is not null)
         {
             message.Text = "无法保存设置。当前更改仍可使用。";
             message.Visibility = Visibility.Visible;
