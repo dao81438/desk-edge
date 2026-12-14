@@ -1,18 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="520" viewBox="0 0 1240 520" font-family="Segoe UI, Noto Sans CJK SC, sans-serif">
-<title>Desk Edge · 桌边面板，山景时钟设计预览</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="260" viewBox="0 0 1240 260" font-family="Segoe UI, Noto Sans CJK SC, sans-serif">
+<title>Desk Edge · Windows 桌边面板</title>
 <defs>
   <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#0a2028"/><stop offset=".46" stop-color="#174954"/><stop offset=".85" stop-color="#89c6ac"/><stop offset="1" stop-color="#faddaa"/></linearGradient>
   <radialGradient id="haze"><stop stop-color="#ffe1a1" stop-opacity=".85"/><stop offset="1" stop-color="#fbd798" stop-opacity="0"/></radialGradient>
-  <clipPath id="canvas"><rect width="1240" height="520" rx="24"/></clipPath>
+  <clipPath id="canvas"><rect width="1240" height="260" rx="22"/></clipPath>
   <path id="pine" d="M0 0l-5 15 3-1-7 13 4-1-8 15 5-2-9 17H17L8 39l5 2-8-15 4 1-7-13 3 1z"/>
   <path id="star" d="M0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0Q0 0 0-7Z"/>
-  <g id="dots" fill="#ebfff7"><circle cx="0" cy="0" r="2"/><circle cx="9" cy="0" r="2"/><circle cx="0" cy="9" r="2"/><circle cx="9" cy="9" r="2"/><circle cx="0" cy="18" r="2"/><circle cx="9" cy="18" r="2"/></g>
 </defs>
-<g clip-path="url(#canvas)">
+<g clip-path="url(#canvas)"><g transform="translate(0 -136) scale(1 .77)">
 <rect width="1240" height="520" fill="url(#sky)"/>
-<ellipse cx="626" cy="400" rx="470" ry="260" fill="url(#haze)"/>
+<ellipse cx="960" cy="365" rx="470" ry="260" fill="url(#haze)"/>
 <g fill="#d6fff0"><use xlink:href="#star" x="66" y="83"/><use xlink:href="#star" x="520" y="155"/><use xlink:href="#star" x="737" y="43"/><use xlink:href="#star" x="622" y="102"/><circle cx="190" cy="66" r="1.3"/><circle cx="347" cy="118" r="1.5"/><circle cx="573" cy="66" r="2"/><circle cx="453" cy="50" r="1"/><circle cx="1190" cy="119" r="2"/></g>
-<circle cx="623" cy="353" r="57" fill="#ffe7b7"/>
+<circle cx="946" cy="344" r="44" transform="translate(0 -103) scale(1 1.3)" fill="#ffe7b7"/>
 <path fill="#68958a" d="M0 363L135 311 254 351 355 331 461 380 524 353 601 392 690 350 768 364 925 316 1060 345 1240 262V520H0Z"/>
 <path fill="#34666a" d="M0 311L183 377 261 357 348 402 435 368 582 422 720 380 850 411 1020 386 1240 316V520H0Z"/>
 <path fill="#1c474e" d="M0 348L163 395 288 401 424 444 540 427 640 446 855 387 1010 422 1240 354V520H0Z"/>
@@ -97,37 +96,11 @@
 <use xlink:href="#pine" transform="translate(684 493.2) scale(0.38)"/>
 <use xlink:href="#pine" transform="translate(693 505.0) scale(0.18)"/>
 <use xlink:href="#pine" transform="translate(702 503.0) scale(0.25)"/>
-</g>
-<g fill="#f0fff6" transform="translate(85 152)">
-<text font-family="Segoe UI,DejaVu Sans,sans-serif" font-weight="700" font-size="87" letter-spacing="-5" y="62">Desk Edge</text>
-<text y="121" font-size="28" letter-spacing="1">贴在屏幕边缘的开发工具箱</text>
-</g>
-<g transform="translate(753 66)">
-<rect x="6" y="14" width="434" height="392" rx="27" fill="#08191c" opacity=".3"/>
-<rect width="434" height="392" rx="25" fill="#101715" fill-opacity=".96" stroke="#708a81"/>
-<use xlink:href="#dots" x="28" y="31" opacity=".65"/>
-<rect x="64" y="18" width="46" height="42" rx="13" fill="#b9efcc"/>
-<g fill="none" stroke="#dfebe7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<g stroke="#153629"><circle cx="87" cy="39" r="11"/><path d="M87 32v8l5 3"/></g>
-<path d="M143 32l-7 7 7 7m10-14 7 7-7 7M219 29v16a5 4 0 1 1-4-4h4m0-12 9 4M260 35h6l7-6v20l-7-6h-6zm18 0q4 4 0 8m4-12q8 8 0 16M322 32l9 7-9 7m12 0h9M382 35q12-11 24 0m-20 5q8-7 16 0m-12 5q4-4 8 0m-4 4h.1"/>
-</g>
-<rect x="17" y="78" width="400" height="236" rx="17" fill="#202b28" stroke="#36443f"/>
-<g fill="#b9efcc" transform="translate(270 93)">
-<circle cx="85" cy="44" r="26" opacity=".9"/>
-<path opacity=".28" d="M0 91L47 50 68 66 90 52 130 87V104H0Z"/>
-<path fill="#324b43" d="M0 100L34 78 51 85 95 61 130 77V104H0Z"/>
-<path fill="#202b28" d="M0 84Q60 85 130 95V105H0Z"/>
-<use xlink:href="#star" x="31" y="24"/><use xlink:href="#star" x="117" y="11"/>
-</g>
-<g fill="#f2faf6">
-<text x="40" y="169" font-size="64" font-weight="600" font-family="Segoe UI,DejaVu Sans" letter-spacing="-3">08:24</text><text x="237" y="169" font-size="23" fill="#b9efcc">36</text>
-<text x="42" y="205" font-size="17" fill="#b5c8c1">12 月 14 日 · 星期一</text>
-<g fill="#313d38" stroke="#46534e"><rect x="36" y="241" width="111" height="49" rx="11"/><rect x="160" y="241" width="111" height="49" rx="11"/><rect x="284" y="241" width="113" height="49" rx="11"/></g>
-<g font-size="17" text-anchor="middle"><text x="91" y="272">定时</text><text x="215" y="272">日历</text><text x="340" y="272">文字编辑</text></g>
-</g>
-<g fill="none" stroke="#b8ccc3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 352)">
-<circle cx="39" r="8"/><circle cx="39" r="13" stroke-dasharray="2 8" stroke-width="4"/>
-<circle cx="88" cy="-2" r="9"/><path d="M95 5l7 7M301-9h15m-13 0v11l-4 3h19l-4-3V-9m-5 14v7M351-2v-4a6 6 0 0 1 12 0v4m-15 0h18v13h-18zM401-9l9 9-9 9"/>
 </g></g>
-<rect x="1230" y="210" width="6" height="100" rx="3" fill="#ceffdb" opacity=".8"/>
-</g></svg>
+<defs><linearGradient id="veil"><stop stop-color="#091e29" stop-opacity=".94"/><stop offset=".68" stop-color="#091e29" stop-opacity="0"/></linearGradient></defs>
+<rect width="1240" height="260" fill="url(#veil)"/>
+<g fill="#d6fff0"><use xlink:href="#star" x="1090" y="31"/><use xlink:href="#star" x="684" y="69"/><use xlink:href="#star" x="869" y="43"/></g>
+<g transform="translate(65 111)" fill="#f3fff9">
+<text font-family="Segoe UI,DejaVu Sans,sans-serif" font-weight="700" font-size="83" letter-spacing="-4">Desk Edge</text>
+<text y="65" font-size="32" letter-spacing="1">把常用工具放在屏幕边缘</text>
+</g></g></svg>
