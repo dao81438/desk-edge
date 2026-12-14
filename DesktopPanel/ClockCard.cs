@@ -70,7 +70,10 @@ internal sealed class ClockCard : PanelCard
             Ui.Button("文字编辑", OpenEditor),
         })
         {
-            action.Padding = new Thickness(3, 6, 3, 6);
+            var label = (FrameworkElement)action.Content;
+            action.Content = null;
+            action.Content = new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = label };
+            action.Padding = new Thickness(1, 6, 1, 6);
             action.Margin = new Thickness(3, 0, 3, 0);
             actions.Children.Add(action);
         }
