@@ -68,7 +68,9 @@ internal sealed class QuickSearchWindow : ThemedWindow
                     return next is null ? "时间无效。" : clock.Schedule(next);
                 }));
         }
-        results.ItemsSource = matches.ToArray();
+        var answers = QuickAnswers.Find(text, DateTimeOffset.Now).Select(answer =>
+            new SearchItem(answer.Value, answer.Description, "", "\uE8C8", "复制", CopyText: answer.Value));
+        results.ItemsSource = answers.Concat(matches).ToArray();
         if (results.Items.Count > 0)
         {
             results.SelectedIndex = 0;
@@ -126,9 +128,9 @@ internal sealed class QuickSearchWindow : ThemedWindow
                 return;
             }
         }
-        else if (entry.Snippet is { } snippet)
+        else if ((entry.CopyText ?? entry.Snippet?.Body) is { } content)
         {
-            try { Clipboard.SetText(snippet.Body); }
+            try { Clipboard.SetText(content); }
             catch (ExternalException)
             {
                 hint.Text = "剪贴板正在使用，请重试。";

@@ -117,6 +117,12 @@ foreach (int minutes in new[] { 5, 15 })
     Equal(new ClockAlarm(beforeMidnight.AddMinutes(minutes).ToUniversalTime(), "实验报告"),
         ClockSchedule.Snooze("实验报告", beforeMidnight, minutes), "snooze keeps label across midnight");
 }
+Equal("2023-11-14T22:13:20.000Z", QuickAnswers.Find("1700000000", start).Last().Value, "Unix seconds");
+Equal("2023-11-14T22:13:20.123Z", QuickAnswers.Find("1700000000123", start).Last().Value, "Unix milliseconds");
+Equal("1700000000123", QuickAnswers.Find("2023-11-14T22:13:20.123Z", start).Last().Value, "UTC round trip");
+Equal("1700000000", QuickAnswers.Find("2023-11-15T06:13:20+08:00", start).First().Value, "offset conversion");
+Equal(start.ToUnixTimeSeconds().ToString(), QuickAnswers.Find("now", start).First().Value, "now");
+Equal(0, QuickAnswers.Find("2026-02-30 11:30:00", start).Count(), "invalid date");
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {
