@@ -295,6 +295,22 @@ internal sealed class PanelWindow : Window
         foreach (var card in OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)))
         {
             var button = ToolbarButton(Ui.ModuleGlyph(card.Id), card.Title, () => SelectModule(card.Id), activeCard == card.Id);
+            if (card.Id == "clock")
+            {
+                // Draw the clock even on systems missing the clock font glyph.
+                var face = new System.Windows.Shapes.Path
+                {
+                    Data = Geometry.Parse("M8,1 A7,7 0 1 1 7.99,1 Z M8,4 V8 L11,10"),
+                    StrokeThickness = 1.4,
+                    StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round,
+                    Width = 16,
+                    Height = 16,
+                };
+                face.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,
+                    new System.Windows.Data.Binding(nameof(Control.Foreground)) { Source = button });
+                button.Content = face;
+            }
             button.Width = 44;
             button.Margin = new Thickness(5, 0, 0, 4);
             tabs.Children.Add(button);

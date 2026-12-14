@@ -4,6 +4,8 @@ A keyboard-accessible desktop panel for Windows 11 x64, built with C# and WPF. T
 
 [Download DesktopPanel.exe](https://github.com/dao81438/desk-edge/releases/latest/download/DesktopPanel.exe) · [Source](https://github.com/dao81438/desk-edge) · [Example extension](../extensions/examples/focus-checklist.json)
 
+![Theme design preview — Dark, Light and Midnight](themes.svg)
+
 The self-contained executable includes the .NET runtime. Launch it and use **面板设置 → 窗口** to record a global shortcut. Drag the handle to dock the panel. The same shortcut expands and collapses it.
 
 - **快速搜索** opens from the magnifier or its own optional global hotkey. Search across saved shortcuts, snippet text and modules. Enter opens the selected item or copies a snippet. Ctrl+Enter opens a command prompt in a saved folder or command working directory. Escape dismisses the search.

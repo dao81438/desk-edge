@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="525" viewBox="0 0 1440 525" font-family="Segoe UI,Noto Sans CJK SC,sans-serif">
+<title>Desk Edge · 黑色半透明、白色半透明、午夜蓝紫设计预览</title>
+<defs>  <path id="star" d="M0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0Q0 0 0-7Z"/>
+  <g id="dots"><circle cx="0" cy="0" r="2"/><circle cx="9" cy="0" r="2"/><circle cx="0" cy="9" r="2"/><circle cx="9" cy="9" r="2"/><circle cx="0" cy="18" r="2"/><circle cx="9" cy="18" r="2"/></g>
+<linearGradient id="sky" x2="1" y2=".6"><stop stop-color="#14363a"/><stop offset=".5" stop-color="#386360"/><stop offset="1" stop-color="#29294a"/></linearGradient></defs>
+<rect width="1440" height="525" rx="26" fill="url(#sky)"/>
+<g transform="translate(23 30)">
+<rect x="6" y="14" width="434" height="392" rx="27" fill="#08191c" opacity=".3"/>
+<rect width="434" height="392" rx="25" fill="#101715" fill-opacity="0.91" stroke="#708a81"/>
+<use xlink:href="#dots" x="28" y="31" opacity=".65" fill="#A9BBB4"/>
+<rect x="64" y="18" width="46" height="42" rx="13" fill="#B9EFCC"/>
+<g fill="none" stroke="#F1F7F3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#153629"><circle cx="87" cy="39" r="11"/><path d="M87 32v8l5 3"/></g>
+<path d="M143 32l-7 7 7 7m10-14 7 7-7 7M219 29v16a5 4 0 1 1-4-4h4m0-12 9 4M260 35h6l7-6v20l-7-6h-6zm18 0q4 4 0 8m4-12q8 8 0 16M322 32l9 7-9 7m12 0h9M382 35q12-11 24 0m-20 5q8-7 16 0m-12 5q4-4 8 0m-4 4h.1"/>
+</g>
+<rect x="17" y="78" width="400" height="236" rx="17" fill="#202b28" stroke="#36443f"/>
+<g fill="#B9EFCC" transform="translate(270 93)">
+<circle cx="85" cy="44" r="26" opacity=".9"/>
+<path opacity=".28" d="M0 91L47 50 68 66 90 52 130 87V104H0Z"/>
+<path fill="#324b43" d="M0 100L34 78 51 85 95 61 130 77V104H0Z"/>
+<path fill="#202b28" d="M0 84Q60 85 130 95V105H0Z"/>
+<use xlink:href="#star" x="31" y="24"/><use xlink:href="#star" x="117" y="11"/>
+</g>
+<g fill="#F1F7F3">
+<text x="40" y="169" font-size="64" font-weight="600" font-family="Segoe UI,DejaVu Sans" letter-spacing="-3">08:24</text><text x="237" y="169" font-size="23" fill="#B9EFCC">36</text>
+<text x="42" y="205" font-size="17" fill="#A9BBB4">12 月 14 日 · 星期一</text>
+<g fill="#313d38" stroke="#46534e"><rect x="36" y="241" width="111" height="49" rx="11"/><rect x="160" y="241" width="111" height="49" rx="11"/><rect x="284" y="241" width="113" height="49" rx="11"/></g>
+<g font-size="17" text-anchor="middle"><text x="91" y="272">定时</text><text x="215" y="272">日历</text><text x="340" y="272">文字编辑</text></g>
+</g>
+<g fill="none" stroke="#A9BBB4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 352)">
+<circle cx="39" r="8"/><circle cx="39" r="13" stroke-dasharray="2 8" stroke-width="4"/>
+<circle cx="88" cy="-2" r="9"/><path d="M95 5l7 7M301-9h15m-13 0v11l-4 3h19l-4-3V-9m-5 14v7M351-2v-4a6 6 0 0 1 12 0v4m-15 0h18v13h-18zM401-9l9 9-9 9"/>
+</g><text x="217" y="461" text-anchor="middle" font-size="25" fill="#f3fffe">黑色半透明</text></g>
+<g transform="translate(503 30)">
+<rect x="6" y="14" width="434" height="392" rx="27" fill="#08191c" opacity=".3"/>
+<rect width="434" height="392" rx="25" fill="#FFFFFF" fill-opacity="0.85" stroke="#708a81"/>
+<use xlink:href="#dots" x="28" y="31" opacity=".65" fill="#425A4E"/>
+<rect x="64" y="18" width="46" height="42" rx="13" fill="#236849"/>
+<g fill="none" stroke="#182B24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#FFFFFF"><circle cx="87" cy="39" r="11"/><path d="M87 32v8l5 3"/></g>
+<path d="M143 32l-7 7 7 7m10-14 7 7-7 7M219 29v16a5 4 0 1 1-4-4h4m0-12 9 4M260 35h6l7-6v20l-7-6h-6zm18 0q4 4 0 8m4-12q8 8 0 16M322 32l9 7-9 7m12 0h9M382 35q12-11 24 0m-20 5q8-7 16 0m-12 5q4-4 8 0m-4 4h.1"/>
+</g>
+<rect x="17" y="78" width="400" height="236" rx="17" fill="#f7fcfa" stroke="#d3ded7"/>
+<g fill="#236849" transform="translate(270 93)">
+<circle cx="85" cy="44" r="26" opacity=".9"/>
+<path opacity=".28" d="M0 91L47 50 68 66 90 52 130 87V104H0Z"/>
+<path fill="#9cbaac" d="M0 100L34 78 51 85 95 61 130 77V104H0Z"/>
+<path fill="#f7fcfa" d="M0 84Q60 85 130 95V105H0Z"/>
+<use xlink:href="#star" x="31" y="24"/><use xlink:href="#star" x="117" y="11"/>
+</g>
+<g fill="#182B24">
+<text x="40" y="169" font-size="64" font-weight="600" font-family="Segoe UI,DejaVu Sans" letter-spacing="-3">08:24</text><text x="237" y="169" font-size="23" fill="#236849">36</text>
+<text x="42" y="205" font-size="17" fill="#425A4E">12 月 14 日 · 星期一</text>
+<g fill="#ffffff" stroke="#cbd8d2"><rect x="36" y="241" width="111" height="49" rx="11"/><rect x="160" y="241" width="111" height="49" rx="11"/><rect x="284" y="241" width="113" height="49" rx="11"/></g>
+<g font-size="17" text-anchor="middle"><text x="91" y="272">定时</text><text x="215" y="272">日历</text><text x="340" y="272">文字编辑</text></g>
+</g>
+<g fill="none" stroke="#425A4E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 352)">
+<circle cx="39" r="8"/><circle cx="39" r="13" stroke-dasharray="2 8" stroke-width="4"/>
+<circle cx="88" cy="-2" r="9"/><path d="M95 5l7 7M301-9h15m-13 0v11l-4 3h19l-4-3V-9m-5 14v7M351-2v-4a6 6 0 0 1 12 0v4m-15 0h18v13h-18zM401-9l9 9-9 9"/>
+</g><text x="217" y="461" text-anchor="middle" font-size="25" fill="#f3fffe">白色半透明</text></g>
+<g transform="translate(983 30)">
+<rect x="6" y="14" width="434" height="392" rx="27" fill="#08191c" opacity=".3"/>
+<rect width="434" height="392" rx="25" fill="#15192C" fill-opacity="0.94" stroke="#708a81"/>
+<use xlink:href="#dots" x="28" y="31" opacity=".65" fill="#ABB4D3"/>
+<rect x="64" y="18" width="46" height="42" rx="13" fill="#B9AFFF"/>
+<g fill="none" stroke="#F3F5FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#191A32"><circle cx="87" cy="39" r="11"/><path d="M87 32v8l5 3"/></g>
+<path d="M143 32l-7 7 7 7m10-14 7 7-7 7M219 29v16a5 4 0 1 1-4-4h4m0-12 9 4M260 35h6l7-6v20l-7-6h-6zm18 0q4 4 0 8m4-12q8 8 0 16M322 32l9 7-9 7m12 0h9M382 35q12-11 24 0m-20 5q8-7 16 0m-12 5q4-4 8 0m-4 4h.1"/>
+</g>
+<rect x="17" y="78" width="400" height="236" rx="17" fill="#24283e" stroke="#454d69"/>
+<g fill="#B9AFFF" transform="translate(270 93)">
+<circle cx="85" cy="44" r="26" opacity=".9"/>
+<path opacity=".28" d="M0 91L47 50 68 66 90 52 130 87V104H0Z"/>
+<path fill="#535778" d="M0 100L34 78 51 85 95 61 130 77V104H0Z"/>
+<path fill="#24283e" d="M0 84Q60 85 130 95V105H0Z"/>
+<use xlink:href="#star" x="31" y="24"/><use xlink:href="#star" x="117" y="11"/>
+</g>
+<g fill="#F3F5FF">
+<text x="40" y="169" font-size="64" font-weight="600" font-family="Segoe UI,DejaVu Sans" letter-spacing="-3">08:24</text><text x="237" y="169" font-size="23" fill="#B9AFFF">36</text>
+<text x="42" y="205" font-size="17" fill="#ABB4D3">12 月 14 日 · 星期一</text>
+<g fill="#303552" stroke="#525878"><rect x="36" y="241" width="111" height="49" rx="11"/><rect x="160" y="241" width="111" height="49" rx="11"/><rect x="284" y="241" width="113" height="49" rx="11"/></g>
+<g font-size="17" text-anchor="middle"><text x="91" y="272">定时</text><text x="215" y="272">日历</text><text x="340" y="272">文字编辑</text></g>
+</g>
+<g fill="none" stroke="#ABB4D3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 352)">
+<circle cx="39" r="8"/><circle cx="39" r="13" stroke-dasharray="2 8" stroke-width="4"/>
+<circle cx="88" cy="-2" r="9"/><path d="M95 5l7 7M301-9h15m-13 0v11l-4 3h19l-4-3V-9m-5 14v7M351-2v-4a6 6 0 0 1 12 0v4m-15 0h18v13h-18zM401-9l9 9-9 9"/>
+</g><text x="217" y="461" text-anchor="middle" font-size="25" fill="#f3fffe">午夜蓝紫</text></g>
+</svg>
