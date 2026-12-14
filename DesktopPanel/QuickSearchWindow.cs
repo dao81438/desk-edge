@@ -17,11 +17,13 @@ internal sealed class QuickSearchWindow : ThemedWindow
     private readonly Button run;
     private readonly Button terminal;
     private readonly SearchItem[] items;
+    private readonly ClockCard clock;
     public Action? SelectedAction { get; private set; }
 
-    public QuickSearchWindow(Window owner, IEnumerable<SearchItem> entries)
+    public QuickSearchWindow(Window owner, IEnumerable<SearchItem> entries, ClockCard clock)
         : base(owner, "快速搜索", 660, 535, 525, 345)
     {
+        this.clock = clock;
         items = entries.ToArray();
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         var body = new DockPanel();
@@ -55,7 +57,18 @@ internal sealed class QuickSearchWindow : ThemedWindow
 
     private void Filter()
     {
-        results.ItemsSource = SearchItem.Find(items, query.Text).ToArray();
+        var matches = SearchItem.Find(items, query.Text);
+        string text = query.Text;
+        if (ClockSchedule.ParseReminder(text, DateTimeOffset.Now) is { } alarm)
+        {
+            matches = matches.Prepend(new SearchItem(alarm.Label, $"提醒 · {alarm.Due.ToLocalTime():M月d日 HH:mm:ss}",
+                "", "\uE917", "设提醒", Execute: () =>
+                {
+                    var next = ClockSchedule.ParseReminder(text, DateTimeOffset.Now);
+                    return next is null ? "时间无效。" : clock.Schedule(next);
+                }));
+        }
+        results.ItemsSource = matches.ToArray();
         if (results.Items.Count > 0)
         {
             results.SelectedIndex = 0;
@@ -97,7 +110,15 @@ internal sealed class QuickSearchWindow : ThemedWindow
     {
         if (Selected is not { } entry || (openTerminal && !entry.HasTerminal))
             return;
-        if (entry.Shortcut is { } shortcut)
+        if (entry.Execute is not null)
+        {
+            if (entry.Execute() is { } message)
+            {
+                hint.Text = message;
+                return;
+            }
+        }
+        else if (entry.Shortcut is { } shortcut)
         {
             if (ShortcutCard.TryLaunch(shortcut, openTerminal) is { } error)
             {

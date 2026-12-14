@@ -69,6 +69,22 @@ internal sealed class ClockCard : PanelCard
 
     public override void Dispose() => alarmTimer.Stop();
 
+    public string? Schedule(ClockAlarm alarm)
+    {
+        if (store.Value.Alarm is { } current)
+            return $"已有提醒「{current.Label}」，请在时钟中取消或替换。";
+        store.Value.Alarm = alarm;
+        if (!store.Save())
+        {
+            store.Value.Alarm = null;
+            return "无法保存提醒。";
+        }
+        completed = null;
+        ArmAlarm();
+        RenderTime();
+        return null;
+    }
+
     public void ArmAlarm()
     {
         alarmTimer.Stop();

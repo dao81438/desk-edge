@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 
@@ -94,6 +95,34 @@ internal sealed record ClockAlarm(DateTimeOffset Due, string Label);
 
 internal static class ClockSchedule
 {
+    public static ClockAlarm? ParseReminder(string query, DateTimeOffset now)
+    {
+        var parts = query.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);
+        var token = parts[0].ToLowerInvariant();
+        string label = parts.Length == 2 && parts[1].Length > 0 ? parts[1] : "定时提醒";
+        if (token.Length < 2 || label.Length > 100)
+            return null;
+
+        DateTimeOffset due;
+        if (TimeOnly.TryParseExact(token, new[] { "HH:mm", "H:mm" }, CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var time))
+        {
+            var local = NextLocalTime(now.LocalDateTime, time);
+            if (TimeZoneInfo.Local.IsInvalidTime(local))
+                return null;
+            due = new DateTimeOffset(local);
+        }
+        else
+        {
+            int seconds = token[^1] switch { 's' => 1, 'm' => 60, 'h' => 3600, _ => 0 };
+            if (seconds == 0 || !int.TryParse(token.AsSpan(0, token.Length - 1), NumberStyles.None,
+                CultureInfo.InvariantCulture, out int count) || count < 1 || count > 604800 / seconds)
+                return null;
+            due = now.AddSeconds(count * seconds);
+        }
+        return new ClockAlarm(due.ToUniversalTime(), label);
+    }
+
     public static DateTime NextLocalTime(DateTime now, TimeOnly time)
     {
         DateTime next = now.Date + time.ToTimeSpan();

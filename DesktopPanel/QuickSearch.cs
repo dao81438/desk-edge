@@ -5,7 +5,7 @@ using System.Linq;
 namespace DesktopPanel;
 
 internal sealed record SearchItem(string Title, string Detail, string Keywords, string Glyph, string Verb,
-    Shortcut? Shortcut = null, Snippet? Snippet = null, Action? Open = null)
+    Shortcut? Shortcut = null, Snippet? Snippet = null, Action? Open = null, Func<string?>? Execute = null)
 {
     public override string ToString() => Title;
 

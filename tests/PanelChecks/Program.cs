@@ -104,6 +104,13 @@ try
 }
 catch (System.Text.DecoderFallbackException) { }
 Equal(true, ReadTheme("midnight").IsValid(), "midnight theme");
+var start = new DateTimeOffset(new DateTime(2026, 12, 14, 15, 0, 0, DateTimeKind.Local));
+Equal(new ClockAlarm(start.AddMinutes(25).ToUniversalTime(), "写实验报告"),
+    ClockSchedule.ParseReminder("25m 写实验报告", start), "quick reminder");
+Equal(start.AddDays(1).AddMinutes(-30).UtcDateTime, ClockSchedule.ParseReminder("14:30 开会", start)!.Due.UtcDateTime, "tomorrow");
+Equal(start.AddSeconds(5), ClockSchedule.ParseReminder("5s", start)!.Due, "seconds");
+foreach (var invalid in new[] { "0s", "169h", "24:00", "123", "2147483647h" })
+    Equal<ClockAlarm?>(null, ClockSchedule.ParseReminder(invalid, start), "reject invalid quick timer");
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {

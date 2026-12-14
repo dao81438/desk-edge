@@ -296,7 +296,7 @@ internal sealed class PanelWindow : Window
         }
         if (closing || !NativeWindow.IsWindowEnabled(hwnd))
             return;
-        var dialog = new QuickSearchWindow(this, SearchEntries());
+        var dialog = new QuickSearchWindow(this, SearchEntries(), (ClockCard)cards["clock"]);
         searchWindow = dialog;
         try { dialog.ShowDialog(); }
         finally { searchWindow = null; }
