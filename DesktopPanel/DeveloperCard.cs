@@ -211,7 +211,15 @@ internal sealed class SnippetWindow : ThemedWindow
         code.Text = initial ?? "";
         Loaded += (_, _) => { if (initial is null) search.Focus(); else name.Focus(); };
 
-        void Filter() => list.ItemsSource = store.Value.Snippets.Where(item => item.Matches(search.Text.Trim())).ToArray();
+        void Filter()
+        {
+            var matches = store.Value.Snippets.Where(item => item.Matches(search.Text.Trim())).ToArray();
+            list.ItemsSource = matches;
+            if (current is not null && matches.Contains(current))
+                list.SelectedItem = current;
+            else
+                Edit(null);
+        }
 
         void Update()
         {
@@ -222,7 +230,7 @@ internal sealed class SnippetWindow : ThemedWindow
             save.IsEnabled = copy.IsEnabled && !string.IsNullOrWhiteSpace(name.Text);
             bool dirty = name.Text != (current?.Name ?? "") || code.Text != (current?.Body ?? "");
             discard.IsEnabled = dirty;
-            create.IsEnabled = list.IsEnabled = !dirty;
+            create.IsEnabled = search.IsEnabled = list.IsEnabled = !dirty;
             feedback.Text = dirty ? "保存或放弃修改后，可切换片段。" : "";
         }
 
