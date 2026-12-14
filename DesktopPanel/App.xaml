@@ -7,6 +7,15 @@
     <ResourceDictionary.MergedDictionaries>
       <ResourceDictionary Source="PopupTheme.xaml"/>
     </ResourceDictionary.MergedDictionaries>
+    <Canvas x:Key="ClockScenery" x:Shared="False" Width="82" Height="70"
+            IsHitTestVisible="False" HorizontalAlignment="Right">
+      <Ellipse Width="34" Height="34" Canvas.Left="34" Canvas.Top="9"
+               Fill="{DynamicResource Accent}" Opacity="0.9"/>
+      <Path Fill="{DynamicResource Accent}" Data="M12,9 l1,-4 1,4 3,1 -3,1 -1,4 -1,-4 -3,-1 Z M70,5 l1,-4 1,4 3,1 -3,1 -1,4 -1,-4 -3,-1 Z"/>
+      <Path Fill="{DynamicResource Muted}" Opacity="0.55" Data="M0,54 L27,30 47,45 60,38 82,49 82,59 Z"/>
+      <Path Fill="{DynamicResource Card}" Data="M0,54 L18,48 30,52 59,37 82,48 82,61 Z"/>
+      <Path Fill="{DynamicResource Accent}" Opacity="0.18" Data="M0,54 L18,48 30,52 59,37 82,48 82,61 Z"/>
+    </Canvas>
     <Style TargetType="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>

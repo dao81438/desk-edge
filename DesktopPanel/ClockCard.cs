@@ -15,6 +15,7 @@ internal sealed class ClockCard : PanelCard
     private readonly DispatcherTimer alarmTimer;
     private readonly CultureInfo culture = CultureInfo.GetCultureInfo("zh-CN");
     private TextBlock? time;
+    private TextBlock? secondDigits;
     private TextBlock? date;
     private TextBlock? alarm;
     private TextBlock? todayNote;
@@ -36,20 +37,44 @@ internal sealed class ClockCard : PanelCard
     public override FrameworkElement Build(bool detailed)
     {
         var body = Ui.Stack();
-        body.Children.Add(Ui.Text(Title, 14, true));
-        time = Ui.Text("", 39, true);
+        var header = new Grid();
+        System.Windows.Automation.AutomationProperties.SetName(header, Title);
+        header.Children.Add((FrameworkElement)Application.Current.FindResource("ClockScenery"));
+        time = Ui.Text("", 42, true);
+        secondDigits = Ui.Text("", 17, muted: true);
+        secondDigits.VerticalAlignment = VerticalAlignment.Bottom;
+        secondDigits.Margin = new Thickness(0, 0, 0, 6);
+        var digits = Ui.Buttons(time, secondDigits);
         date = Ui.Text("", 13, muted: true);
+        var display = Ui.Stack();
+        display.Children.Add(digits);
+        display.Children.Add(date);
+        header.Children.Add(new Viewbox
+        {
+            Margin = new Thickness(3, 0, 88, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            StretchDirection = StretchDirection.DownOnly,
+            Child = display,
+        });
+        body.Children.Add(header);
         alarm = Ui.Note("");
         todayNote = Ui.Note("");
-        body.Children.Add(time);
-        body.Children.Add(date);
         body.Children.Add(alarm);
         body.Children.Add(todayNote);
-        Ui.Gap(body, 9);
-        body.Children.Add(Ui.Buttons(
+        Ui.Gap(body, 14);
+        var actions = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 };
+        foreach (var action in new[]
+        {
             Ui.Button("定时", () => Open(ClockPage.Timer)),
             Ui.Button("日历", () => Open(ClockPage.Calendar)),
-            Ui.Button("文字编辑", OpenEditor)));
+            Ui.Button("文字编辑", OpenEditor),
+        })
+        {
+            action.Padding = new Thickness(3, 6, 3, 6);
+            action.Margin = new Thickness(3, 0, 3, 0);
+            actions.Children.Add(action);
+        }
+        body.Children.Add(actions);
         draftPreview = Ui.Note("");
         draftPreview.MaxHeight = 38;
         draftPreview.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -65,7 +90,7 @@ internal sealed class ClockCard : PanelCard
         return System.Threading.Tasks.Task.CompletedTask;
     }
 
-    public override void Suspend() => (time, date, alarm, todayNote, draftPreview) = (null, null, null, null, null);
+    public override void Suspend() => (time, secondDigits, date, alarm, todayNote, draftPreview) = (null, null, null, null, null, null);
 
     public override void Dispose() => alarmTimer.Stop();
 
@@ -138,10 +163,11 @@ internal sealed class ClockCard : PanelCard
 
     private void RenderTime()
     {
-        if (time is null || date is null || alarm is null || todayNote is null)
+        if (time is null || secondDigits is null || date is null || alarm is null || todayNote is null)
             return;
         var now = DateTimeOffset.Now;
-        string clockText = now.ToString("HH:mm:ss", culture);
+        secondDigits.Text = now.ToString("ss", culture);
+        string clockText = now.ToString("HH:mm", culture);
         if (time.Text != clockText)
             time.Text = clockText;
         date.Text = now.ToString("yyyy年M月d日 · dddd", culture);
