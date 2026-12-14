@@ -153,37 +153,40 @@ internal sealed class PanelWindow : Window
     private void NotifyClock(string title, string text)
     {
         alarmWindow?.Close();
-        var window = new ThemedWindow(this, title, 345, 160, 315, 115, resizable: false, activate: false)
+        var window = new ThemedWindow(this, title, 390, 215, 315, 115, resizable: false, activate: false)
         {
             Topmost = true,
             SizeToContent = SizeToContent.Height,
             WindowStartupLocation = WindowStartupLocation.Manual,
             Opacity = 0,
         };
-        window.SetBody(Ui.Note(text));
-        var timeout = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromSeconds(6) };
-        timeout.Tick += (_, _) => window.Close();
-        window.Closed += (_, _) =>
-        {
-            timeout.Stop();
-            alarmWindow = null;
-        };
+        var body = Ui.Stack();
+        var reminder = Ui.Text(text, 17, true);
+        reminder.TextWrapping = TextWrapping.Wrap;
+        reminder.TextTrimming = TextTrimming.None;
+        body.Children.Add(reminder);
+        Ui.Gap(body, 18);
+        var dismiss = Ui.Button("知道了", window.Close, true);
+        dismiss.HorizontalAlignment = HorizontalAlignment.Right;
+        body.Children.Add(dismiss);
+        window.SetBody(body);
+        window.Closed += (_, _) => alarmWindow = null;
+
         void Place()
         {
             var handle = new WindowInteropHelper(window).Handle;
             if (handle == 0 || NativeWindow.FindScreen(Options.Placement.Monitor) is not { } screen)
                 return;
             var rect = NativeWindow.Bounds(handle);
-            int inset = (int)Math.Round(12 * screen.Scale);
-            NativeWindow.Move(handle, Math.Max(screen.Work.Left, screen.Work.Right - rect.Width - inset),
-                Math.Max(screen.Work.Top, screen.Work.Bottom - rect.Height - inset));
+            NativeWindow.Move(handle,
+                screen.Work.Left + Math.Max(0, (screen.Work.Width - rect.Width) / 2),
+                screen.Work.Top + Math.Max(0, (screen.Work.Height - rect.Height) / 2));
         }
         window.SizeChanged += (_, _) => Place();
         window.Loaded += (_, _) =>
         {
             Place();
             window.Opacity = 1;
-            timeout.Start();
         };
         alarmWindow = window;
         window.Show();

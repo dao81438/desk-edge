@@ -81,7 +81,7 @@ internal sealed class ClockCard : PanelCard
             store.Value.Alarm = null;
             save();
             completed = pending.Label;
-            notify("定时提醒", pending.Label);
+            notify("时间到了", pending.Label);
             System.Media.SystemSounds.Asterisk.Play();
             RenderTime();
             return;
