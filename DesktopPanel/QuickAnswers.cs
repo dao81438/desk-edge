@@ -25,6 +25,17 @@ internal static class QuickAnswers
             foreach (var answer in Unix(now))
                 yield return answer;
         }
+        else if (TryInteger(text, out ulong number, out int radix))
+        {
+            if (radix != 10)
+                yield return new(number.ToString(Invariant), "十进制");
+            if (radix != 16)
+                yield return new("0x" + number.ToString("X", Invariant), "十六进制");
+            if (radix != 2)
+                yield return new("0b" + number.ToString("B", Invariant), "二进制");
+            if (radix != 8)
+                yield return new("0o" + Convert.ToString(unchecked((long)number), 8), "八进制");
+        }
         else if (DateTimeOffset.TryParseExact(text,
             new[] { "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.FFF", "yyyy-MM-dd'T'HH:mm:ss.FFFK" },
             Invariant, DateTimeStyles.None, out var date))
@@ -32,6 +43,28 @@ internal static class QuickAnswers
             foreach (var answer in Unix(date))
                 yield return answer;
         }
+    }
+
+    private static bool TryInteger(string text, out ulong number, out int radix)
+    {
+        number = 0;
+        radix = 10;
+        if (text.StartsWith("dec ", StringComparison.OrdinalIgnoreCase))
+            text = text[4..].TrimStart();
+        else if (text.Length > 2 && text[0] == '0')
+        {
+            radix = char.ToLowerInvariant(text[1]) switch { 'x' => 16, 'o' => 8, 'b' => 2, _ => 10 };
+            if (radix != 10)
+                text = text[2..];
+        }
+        foreach (char digit in text)
+        {
+            int value = "0123456789ABCDEF".IndexOf(char.ToUpperInvariant(digit));
+            if (value < 0 || value >= radix || number > (ulong.MaxValue - (ulong)value) / (ulong)radix)
+                return false;
+            number = number * (ulong)radix + (ulong)value;
+        }
+        return text.Length > 0;
     }
 
     private static IEnumerable<QuickAnswer> Unix(DateTimeOffset instant)

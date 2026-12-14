@@ -123,6 +123,14 @@ Equal("1700000000123", QuickAnswers.Find("2023-11-14T22:13:20.123Z", start).Last
 Equal("1700000000", QuickAnswers.Find("2023-11-15T06:13:20+08:00", start).First().Value, "offset conversion");
 Equal(start.ToUnixTimeSeconds().ToString(), QuickAnswers.Find("now", start).First().Value, "now");
 Equal(0, QuickAnswers.Find("2026-02-30 11:30:00", start).Count(), "invalid date");
+Equal("255", QuickAnswers.Find("0xff", start).First().Value, "hex to decimal");
+Equal("0xFF", QuickAnswers.Find("255", start).First().Value, "decimal to hex");
+Equal("493", QuickAnswers.Find("0o755", start).First().Value, "octal permissions");
+Equal("10", QuickAnswers.Find("0B1010", start).First().Value, "binary input");
+Equal("0x6553F100", QuickAnswers.Find("dec 1700000000", start).First().Value, "explicit radix");
+Equal("0o1777777777777777777777", QuickAnswers.Find("0xFFFFFFFFFFFFFFFF", start).Last().Value, "unsigned max");
+foreach (string invalidNumber in new[] { "0x", "0b2", "0o8", "18446744073709551616", "" })
+    Equal(0, QuickAnswers.Find(invalidNumber, start).Count(), "invalid or overflowing integer");
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {
