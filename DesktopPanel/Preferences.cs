@@ -221,7 +221,7 @@ internal sealed class PreferencesStore
     {
         if (ReadOnly)
             return false;
-        string temp = filePath + ".tmp";
+        string temp = $"{filePath}.{Guid.NewGuid():N}.tmp";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
@@ -238,6 +238,11 @@ internal sealed class PreferencesStore
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            try { File.Delete(temp); }
+            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
+            {
+                // A locked directory can prevent both the replacement and cleanup.
+            }
             return false;
         }
     }

@@ -107,6 +107,16 @@ Equal(true, ReadTheme("midnight").IsValid(), "midnight theme");
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {
+    var blockedPath = Path.Combine(temp, "blocked");
+    var blocked = new PreferencesStore(blockedPath);
+    Directory.CreateDirectory(Path.Combine(blockedPath, "settings.json"));
+    blocked.Value.ClockDraft = "draft should not leak into abandoned temporary files";
+    Equal(false, blocked.Save(), "report interrupted replacement");
+    Equal(0, Directory.GetFiles(blockedPath).Length, "failed save cleans temporary settings");
+    Directory.Delete(Path.Combine(blockedPath, "settings.json"));
+    Equal(true, blocked.Save(), "retry succeeds when destination becomes writable");
+    Equal(blocked.Value.ClockDraft, new PreferencesStore(blockedPath).Value.ClockDraft, "retried draft");
+
     var store = new PreferencesStore(temp);
     Equal("dark", store.Value.Theme, "default theme");
     Equal(true, store.Value.HiddenCards.SetEquals(["device"]), "default cards");
@@ -170,7 +180,7 @@ try
     Equal(command, loaded.Shortcuts[1], "command and working directory round trip");
     Equal(true, Shortcut.IsCommand("echo done & dir /b"), "a command retains shell operators");
     Equal(false, Shortcut.IsCommand("dir\r\n"), "reject multiline commands");
-    Equal(false, File.Exists(Path.Combine(temp, "settings.json.tmp")), "atomic save cleans temporary file");
+    Equal(0, Directory.GetFiles(temp, "settings.json*.tmp").Length, "atomic save cleans temporary file");
     PreferencesStore lockedStore;
     using (File.Open(Path.Combine(temp, "settings.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         lockedStore = new PreferencesStore(temp);
