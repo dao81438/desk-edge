@@ -95,6 +95,9 @@ internal sealed record ClockAlarm(DateTimeOffset Due, string Label);
 
 internal static class ClockSchedule
 {
+    public static ClockAlarm Snooze(string label, DateTimeOffset now, int minutes) =>
+        new(now.ToUniversalTime().AddMinutes(minutes), label);
+
     public static ClockAlarm? ParseReminder(string query, DateTimeOffset now)
     {
         var parts = query.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);

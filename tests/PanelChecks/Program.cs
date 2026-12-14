@@ -111,6 +111,12 @@ Equal(start.AddDays(1).AddMinutes(-30).UtcDateTime, ClockSchedule.ParseReminder(
 Equal(start.AddSeconds(5), ClockSchedule.ParseReminder("5s", start)!.Due, "seconds");
 foreach (var invalid in new[] { "0s", "169h", "24:00", "123", "2147483647h" })
     Equal<ClockAlarm?>(null, ClockSchedule.ParseReminder(invalid, start), "reject invalid quick timer");
+foreach (int minutes in new[] { 5, 15 })
+{
+    var beforeMidnight = start.AddHours(8).AddMinutes(59);
+    Equal(new ClockAlarm(beforeMidnight.AddMinutes(minutes).ToUniversalTime(), "实验报告"),
+        ClockSchedule.Snooze("实验报告", beforeMidnight, minutes), "snooze keeps label across midnight");
+}
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {

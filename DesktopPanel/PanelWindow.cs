@@ -171,8 +171,26 @@ internal sealed class PanelWindow : Window
         body.Children.Add(reminder);
         Ui.Gap(body, 18);
         var dismiss = Ui.Button("知道了", window.Close, true);
-        dismiss.HorizontalAlignment = HorizontalAlignment.Right;
-        body.Children.Add(dismiss);
+        var feedback = Ui.Note("");
+        feedback.Visibility = Visibility.Collapsed;
+        var actions = Ui.Buttons(Ui.Button("5 分钟后", () => Snooze(5)),
+            Ui.Button("15 分钟后", () => Snooze(15)), dismiss);
+        actions.HorizontalAlignment = HorizontalAlignment.Right;
+        body.Children.Add(actions);
+        body.Children.Add(feedback);
+
+        void Snooze(int minutes)
+        {
+            var next = ClockSchedule.Snooze(text, DateTimeOffset.Now, minutes);
+            if (((ClockCard)cards["clock"]).Schedule(next) is { } error)
+            {
+                feedback.Text = error;
+                feedback.Visibility = Visibility.Visible;
+                return;
+            }
+            window.Close();
+        }
+
         window.SetBody(body);
         window.Closed += (_, _) => alarmWindow = null;
 
