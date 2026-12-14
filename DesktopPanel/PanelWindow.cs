@@ -279,7 +279,13 @@ internal sealed class PanelWindow : Window
 
     private FrameworkElement BuildHeader()
     {
-        var grip = Ui.Icon("\uE759", 15);
+        var grip = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M2,2 h0.1 M8,2 h0.1 M2,8 h0.1 M8,8 h0.1 M2,14 h0.1 M8,14 h0.1"),
+            StrokeThickness = 2.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
+            VerticalAlignment = VerticalAlignment.Center, Width = 10, Height = 16,
+        };
+        grip.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Muted");
         grip.HorizontalAlignment = HorizontalAlignment.Center;
         var handle = new Border
         {
@@ -290,33 +296,23 @@ internal sealed class PanelWindow : Window
         handle.MouseLeftButtonDown += BeginMove;
         handle.MouseLeftButtonUp += EndMove;
 
-        var tabs = new WrapPanel();
-        tabs.Children.Add(handle);
-        foreach (var card in OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)))
+        var visible = OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)).ToArray();
+        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+        handle.VerticalAlignment = VerticalAlignment.Top;
+        handle.Height = 36;
+        header.Children.Add(handle);
+        var tabs = new UniformGrid { Columns = Math.Clamp(visible.Length, 1, 8) };
+        foreach (var card in visible)
         {
             var button = ToolbarButton(Ui.ModuleGlyph(card.Id), card.Title, () => SelectModule(card.Id), activeCard == card.Id);
-            if (card.Id == "clock")
-            {
-                // Draw the clock even on systems missing the clock font glyph.
-                var face = new System.Windows.Shapes.Path
-                {
-                    Data = Geometry.Parse("M8,1 A7,7 0 1 1 7.99,1 Z M8,4 V8 L11,10"),
-                    StrokeThickness = 1.4,
-                    StrokeStartLineCap = PenLineCap.Round,
-                    StrokeEndLineCap = PenLineCap.Round,
-                    Width = 16,
-                    Height = 16,
-                };
-                face.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,
-                    new System.Windows.Data.Binding(nameof(Control.Foreground)) { Source = button });
-                button.Content = face;
-            }
-            button.Width = 44;
-            button.Margin = new Thickness(5, 0, 0, 4);
+            button.Content = PanelIcons.Draw(card.Id, button);
+            button.Width = double.NaN;
+            button.MaxWidth = 52;
+            button.Margin = new Thickness(2, 1, 2, 1);
             tabs.Children.Add(button);
         }
-        tabs.Margin = new Thickness(0, 1, 0, 6);
-        return tabs;
+        header.Children.Add(tabs);
+        return header;
     }
 
     private FrameworkElement BuildFooter()
