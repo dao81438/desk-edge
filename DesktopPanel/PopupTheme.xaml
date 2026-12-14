@@ -172,6 +172,18 @@
     </Setter>
   </Style>
 
+  <DataTemplate x:Key="SearchRow">
+    <DockPanel Margin="3,5" AutomationProperties.Name="{Binding Title}">
+      <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="{DynamicResource Accent}"
+                 Width="36" Text="{Binding Glyph}"/>
+      <StackPanel>
+        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" Margin="0,2,0,0"
+                   TextTrimming="CharacterEllipsis" FontSize="12"/>
+      </StackPanel>
+    </DockPanel>
+  </DataTemplate>
+
   <Style TargetType="ListBox">
     <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="Background" Value="{DynamicResource SettingsField}"/>

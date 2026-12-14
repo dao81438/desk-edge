@@ -116,6 +116,7 @@ internal static class ClockSchedule
 internal sealed class Preferences
 {
     public string Theme { get; set; } = "dark";
+    public PanelHotKey? SearchHotKey { get; set; }
     public PanelHotKey? OpenHotKey { get; set; }
     public PanelTypeface Typeface { get; set; } = new(null, null);
     public ClockAlarm? Alarm { get; set; }
@@ -172,6 +173,8 @@ internal sealed class PreferencesStore
 
         if (Value.OpenHotKey is { IsValid: false })
             Value.OpenHotKey = null;
+        if (Value.SearchHotKey is { IsValid: false } || Value.SearchHotKey == Value.OpenHotKey)
+            Value.SearchHotKey = null;
         Value.BackgroundAppearance = Value.BackgroundAppearance?.Normalized();
         Value.CardAppearance = Value.CardAppearance?.Normalized();
         Value.EdgeMarkerAppearance = Value.EdgeMarkerAppearance?.Normalized();

@@ -6,6 +6,7 @@ A keyboard-accessible desktop panel for Windows 11 x64, built with C# and WPF. T
 
 The self-contained executable includes the .NET runtime. Launch it and use **面板设置 → 窗口** to record a global shortcut. Drag the handle to dock the panel. The same shortcut expands and collapses it.
 
+- **快速搜索** opens from the magnifier or its own optional global hotkey. Search across saved shortcuts, snippet text and modules. Enter opens the selected item or copies a snippet. Ctrl+Enter opens a command prompt in a saved folder or command working directory. Escape dismisses the search.
 - **开发工具** formats JSON with two or four spaces, minifies JSON, converts UTF-8 Base64 and URL components, and searches saved snippets. Conversions run locally. Saved snippets are plain text in the local settings file.
 - **快捷启动** launches a command in your project directory or opens a file, folder or website.
 - **时钟** includes timers, dated notes and a draft editor with TXT export.

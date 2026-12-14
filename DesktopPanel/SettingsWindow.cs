@@ -74,7 +74,8 @@ internal sealed class SettingsWindow : ThemedWindow
         AddDivider(general, 0, 0);
         pinned = AddToggle(general, "始终置顶", UpdateWindow);
         window.Children.Add(ThemedBox(general));
-        window.Children.Add(ThemedBox(BuildHotKey()));
+        window.Children.Add(ThemedBox(BuildHotKey(search: false)));
+        window.Children.Add(ThemedBox(BuildHotKey(search: true)));
         window.Children.Add(ThemedBox(BuildAutoHide()));
         window.Children.Add(ThemedBox(BuildAutoStart()));
 
@@ -370,23 +371,25 @@ internal sealed class SettingsWindow : ThemedWindow
         }
     }
 
-    private FrameworkElement BuildHotKey()
+    private FrameworkElement BuildHotKey(bool search)
     {
         var section = Ui.Stack();
-        var title = Ui.Text("展开 / 收起快捷键", 14, true);
+        string label = search ? "快速搜索快捷键" : "展开 / 收起快捷键";
+        string guidance = search ? "即使面板已收起，也能搜索快捷方式、片段和模块。" : "按一下展开，再按一下收起。";
+        var title = Ui.Text(label, 14, true);
         var hint = Ui.Note("");
         var capture = new TextBox
         {
             IsReadOnly = true, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center,
         };
-        AutomationProperties.SetName(capture, "输入展开 / 收起快捷键组合");
+        AutomationProperties.SetName(capture, $"输入{label}组合");
         var clear = new Button();
         Ui.SetCaption(clear, "清除");
         clear.Click += (_, _) =>
         {
-            panel.SetOpenHotKey(null);
+            panel.SetHotKey(search, null);
             Update();
-            hint.Text = "展开 / 收起快捷键已关闭。";
+            hint.Text = $"{label}已关闭。";
         };
         capture.Width = 206;
         section.Children.Add(Ui.Split(title, Ui.Buttons(capture, clear)));
@@ -409,26 +412,26 @@ internal sealed class SettingsWindow : ThemedWindow
                 return;
             }
 
-            if (!panel.SetOpenHotKey(chord))
+            if (!panel.SetHotKey(search, chord))
             {
                 hint.Text = $"{chord.Display()} 已被占用或为系统保留，请换一个组合。";
                 return;
             }
 
             Update();
-            hint.Text = "已设置。按一下展开，再按一下收起。";
+            hint.Text = "已设置。" + guidance;
         };
         Update();
         return section;
 
         void Update()
         {
-            var current = store.Value.OpenHotKey;
+            var current = search ? store.Value.SearchHotKey : store.Value.OpenHotKey;
             capture.Text = current?.Display() ?? "点击这里，然后按键";
             clear.IsEnabled = current is not null;
-            hint.Text = current is not null && !panel.HasOpenHotKey
+            hint.Text = current is not null && !panel.HasHotKey(search)
                 ? "已保存的快捷键当前无法注册，请重新设置。"
-                : "按一下展开，再按一下收起。";
+                : guidance;
         }
     }
 

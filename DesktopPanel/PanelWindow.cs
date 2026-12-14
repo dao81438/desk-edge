@@ -34,9 +34,9 @@ internal sealed class PanelWindow : Window
     private FrameworkElement? dragHandle;
     private Border? collapsedHandle;
     private Border? edgeMarker;
-    private int hotKeyId;
-    private PanelHotKey? registeredHotKey;
-    internal bool HasOpenHotKey => registeredHotKey is not null;
+    private readonly HotKeyRegistration toggleKey = new(1);
+    private readonly HotKeyRegistration searchKey = new(3);
+    private QuickSearchWindow? searchWindow;
     private NativeWindow.Point dragStart;
     private NativeWindow.Rect dragFrame;
     private nint hwnd;
@@ -77,6 +77,7 @@ internal sealed class PanelWindow : Window
 
         trayMenu = new ContextMenu { Placement = PlacementMode.MousePoint, PlacementTarget = this, HasDropShadow = false };
         trayMenu.Items.Add(TrayAction("展开桌面控制", ShowPanel));
+        trayMenu.Items.Add(TrayAction("快速搜索", OpenSearch));
         trayMenu.Items.Add(TrayAction("面板设置", OpenSettings));
         trayMenu.Items.Add(new Separator());
         trayMenu.Items.Add(TrayAction("退出", Exit));
@@ -101,7 +102,9 @@ internal sealed class PanelWindow : Window
             NativeWindow.SetClickThrough(hwnd, Options.Collapsed);
             HwndSource.FromHwnd(hwnd).AddHook(WindowProc);
             if (Options.OpenHotKey is { } hotKey)
-                TryRegisterHotKey(hotKey);
+                toggleKey.Change(hwnd, hotKey);
+            if (Options.SearchHotKey is { } search)
+                searchKey.Change(hwnd, search);
             QueuePlacement();
             _ = Dispatcher.InvokeAsync(RestartAutoHide, DispatcherPriority.ContextIdle);
         };
@@ -278,10 +281,52 @@ internal sealed class PanelWindow : Window
                 () => UpdateWindow(Options.Snap, !Options.Locked, Options.Pinned), Options.Locked),
             Ui.IconButton("\uE76C", "收起到屏幕边缘", Collapse));
         var settingsButton = Ui.IconButton("\uE713", "面板设置", OpenSettings);
-        settingsButton.HorizontalAlignment = HorizontalAlignment.Left;
-        return Ui.Split(detailed
-            ? Ui.Buttons(settingsButton, Ui.IconButton("\uE72B", "返回模块概览", () => SelectModule(activeCard)))
-            : settingsButton, actions);
+        var navigation = Ui.Buttons(settingsButton, Ui.IconButton("\uE721", "快速搜索", OpenSearch));
+        if (detailed)
+            navigation.Children.Add(Ui.IconButton("\uE72B", "返回模块概览", () => SelectModule(activeCard)));
+        return Ui.Split(navigation, actions);
+    }
+
+    private void OpenSearch()
+    {
+        if (searchWindow is not null)
+        {
+            searchWindow.Activate();
+            return;
+        }
+        if (closing || !NativeWindow.IsWindowEnabled(hwnd))
+            return;
+        var dialog = new QuickSearchWindow(this, SearchEntries());
+        searchWindow = dialog;
+        try { dialog.ShowDialog(); }
+        finally { searchWindow = null; }
+        dialog.SelectedAction?.Invoke();
+    }
+
+    private IEnumerable<SearchItem> SearchEntries()
+    {
+        foreach (var item in Options.Shortcuts)
+        {
+            string detail = item.Kind == ShortcutKind.Command
+                ? $"{item.WorkingDirectory} · {item.Target}" : item.Target;
+            string verb = item.Kind == ShortcutKind.Command ? "运行命令" : "打开";
+            yield return new(item.Title, detail, $"{ShortcutCard.KindLabel(item.Kind)} {item.Kind}",
+                ShortcutCard.Glyph(item.Kind), verb, Shortcut: item);
+        }
+        foreach (var snippet in Options.Snippets)
+            yield return new(snippet.Name, "复制代码片段", "snippet code", "\uE943", "复制", Snippet: snippet);
+
+        if (!Options.HiddenCards.Contains("developer"))
+        {
+            yield return new("文本转换", "JSON · Base64 · URL", "format encode decode", "\uE943", "打开",
+                Open: ((DeveloperCard)cards["developer"]).OpenTools);
+            yield return new("代码片段", "搜索或新建片段", "snippets", "\uE943", "打开",
+                Open: () => new SnippetWindow(this, store, null).ShowDialog());
+        }
+        foreach (var card in OrderedCards.Where(card => !Options.HiddenCards.Contains(card.Id)))
+            yield return new(card.Title, "切换模块", card.Id, Ui.ModuleGlyph(card.Id), "切换",
+                Open: () => { SelectModule(card.Id); ShowPanel(); });
+        yield return new("面板设置", "主题、快捷键、模块与扩展", "settings", "\uE713", "打开", Open: OpenSettings);
     }
 
     private void ApplyTypeface()
@@ -411,32 +456,41 @@ internal sealed class PanelWindow : Window
             NativeWindow.Raise(hwnd, Options.Pinned);
     }
 
-    private bool TryRegisterHotKey(PanelHotKey hotKey)
+    private sealed class HotKeyRegistration(int firstId)
     {
-        if (registeredHotKey == hotKey)
-            return true;
-        int nextId = hotKeyId == 1 ? 2 : 1;
-        if (!hotKey.IsValid || !NativeWindow.RegisterHotKey(hwnd, nextId, hotKey))
-            return false;
+        private int id;
+        private PanelHotKey? current;
+        public bool Active => id != 0;
+        public bool Matches(nint value) => Active && value == id;
 
-        if (hotKeyId != 0)
-            NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
-        hotKeyId = nextId;
-        registeredHotKey = hotKey;
-        return true;
+        public bool Change(nint handle, PanelHotKey? key)
+        {
+            if (current == key)
+                return true;
+            // Acquire the replacement before releasing the previous combination.
+            int next = id == firstId ? firstId + 1 : firstId;
+            if (key is not null && (!key.IsValid || !NativeWindow.RegisterHotKey(handle, next, key)))
+                return false;
+            if (Active)
+                NativeWindow.UnregisterHotKey(handle, id);
+            id = key is null ? 0 : next;
+            current = key;
+            return true;
+        }
     }
 
-    internal bool SetOpenHotKey(PanelHotKey? hotKey)
+    internal bool HasHotKey(bool search) => (search ? searchKey : toggleKey).Active;
+
+    internal bool SetHotKey(bool search, PanelHotKey? key)
     {
-        if (hotKey is not null && !TryRegisterHotKey(hotKey))
+        if (key is not null && key == (search ? Options.OpenHotKey : Options.SearchHotKey))
             return false;
-        if (hotKey is null && hotKeyId != 0)
-        {
-            NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
-            hotKeyId = 0;
-            registeredHotKey = null;
-        }
-        Options.OpenHotKey = hotKey;
+        if (!(search ? searchKey : toggleKey).Change(hwnd, key))
+            return false;
+        if (search)
+            Options.SearchHotKey = key;
+        else
+            Options.OpenHotKey = key;
         Save();
         return true;
     }
@@ -630,7 +684,12 @@ internal sealed class PanelWindow : Window
             handled = true;
             return NativeWindow.NoActivate;
         }
-        if (messageId == NativeWindow.HotKeyMessage && hotKeyId != 0 && wParam == hotKeyId)
+        if (messageId == NativeWindow.HotKeyMessage && searchKey.Matches(wParam))
+        {
+            handled = true;
+            _ = Dispatcher.InvokeAsync(OpenSearch);
+        }
+        if (messageId == NativeWindow.HotKeyMessage && toggleKey.Matches(wParam))
         {
             handled = true;
             TogglePanel();
@@ -816,8 +875,8 @@ internal sealed class PanelWindow : Window
         dragTimer.Stop();
         hoverTimer.Stop();
         autoHideTimer.Stop();
-        if (hotKeyId != 0)
-            NativeWindow.UnregisterHotKey(hwnd, hotKeyId);
+        toggleKey.Change(hwnd, null);
+        searchKey.Change(hwnd, null);
         tray.Visible = false;
         trayMenu.IsOpen = false;
         tray.Dispose();

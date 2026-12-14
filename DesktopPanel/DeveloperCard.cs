@@ -24,7 +24,7 @@ internal sealed class DeveloperCard(Window owner, PreferencesStore store) : Pane
         return Ui.Box(body);
     }
 
-    private void OpenTools()
+    internal void OpenTools()
     {
         var dialog = new ThemedWindow(owner, Title, 610, 595, 490, 440)
         {

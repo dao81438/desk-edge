@@ -58,26 +58,34 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
 
     private void Launch(Shortcut item)
     {
-        if (!TargetExists(item.Kind, item.Target))
+        string? error = TryLaunch(item);
+        if (status is not null)
         {
-            Show("无法找到「" + item.Title + "」，可在管理中修正目标。");
-            return;
+            status.Text = error ?? "";
+            status.Visibility = error is null ? Visibility.Collapsed : Visibility.Visible;
+        }
+    }
+
+    internal static string? TryLaunch(Shortcut item, bool openTerminal = false)
+    {
+        if (!openTerminal && !TargetExists(item.Kind, item.Target))
+        {
+            return "无法找到「" + item.Title + "」，可在管理中修正目标。";
         }
 
         try
         {
-            if (item.Kind == ShortcutKind.Command)
+            if (openTerminal || item.Kind == ShortcutKind.Command)
             {
-                if (CommandDirectory(item.WorkingDirectory) is not { } directory)
+                if (CommandDirectory(item.Kind == ShortcutKind.Folder ? item.Target : item.WorkingDirectory) is not { } directory)
                 {
-                    Show("命令行的工作目录不可用，请在管理中重新选择。");
-                    return;
+                    return "命令行的工作目录不可用，请在管理中重新选择。";
                 }
                 var open = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
                 {
                     UseShellExecute = false,
                     WorkingDirectory = directory,
-                    Arguments = $"/d /s /k \"{item.Target}\"",
+                    Arguments = openTerminal ? "/d" : $"/d /s /k \"{item.Target}\"",
                 };
                 Process.Start(open)?.Dispose();
             }
@@ -85,8 +93,7 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
             {
                 if (!BrowserCatalog.IsExecutable(browser))
                 {
-                    Show("指定的浏览器不可用，请在管理中重新选择。");
-                    return;
+                    return "指定的浏览器不可用，请在管理中重新选择。";
                 }
                 var open = new ProcessStartInfo(browser) { UseShellExecute = false };
                 open.ArgumentList.Add(item.Target);
@@ -94,21 +101,12 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
             }
             else
                 Process.Start(new ProcessStartInfo(item.Target) { UseShellExecute = true })?.Dispose();
-            if (status is not null)
-                status.Visibility = Visibility.Collapsed;
+            return null;
         }
         catch (Exception error) when (error is Win32Exception or InvalidOperationException or UnauthorizedAccessException)
         {
-            Show("无法打开「" + item.Title + "」，请检查目标。");
+            return "无法打开「" + item.Title + "」，请检查目标。";
         }
-    }
-
-    private void Show(string message)
-    {
-        if (status is null)
-            return;
-        status.Text = message;
-        status.Visibility = Visibility.Visible;
     }
 
     private void Move(Shortcut item, int direction)
@@ -342,13 +340,13 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         _ => false,
     };
 
-    private static string Glyph(ShortcutKind kind) => kind switch
+    internal static string Glyph(ShortcutKind kind) => kind switch
     {
         ShortcutKind.Application => "\uE756", ShortcutKind.Folder => "\uE8B7",
         ShortcutKind.Command => "\uE7C5", _ => "\uE71B",
     };
 
-    private static string KindLabel(ShortcutKind kind) => kind switch
+    internal static string KindLabel(ShortcutKind kind) => kind switch
     {
         ShortcutKind.Application => "应用", ShortcutKind.Folder => "文件夹",
         ShortcutKind.Command => "命令行", _ => "网址",

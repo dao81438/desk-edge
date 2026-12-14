@@ -3,22 +3,35 @@
 [![Windows checks](https://github.com/dao81438/desk-edge/actions/workflows/checks.yml/badge.svg)](https://github.com/dao81438/desk-edge/actions/workflows/checks.yml)
 [![Release](https://img.shields.io/github/v/release/dao81438/desk-edge)](https://github.com/dao81438/desk-edge/releases/latest)
 
-把常用开发工具放在 Windows 11 屏幕边缘。按快捷键展开，整理一段 JSON、查找代码片段，或从项目目录运行一条命令。面板默认从任务栏和 Alt+Tab 隐藏。
+在 Windows 11 上按一次快捷键，输入项目名，就能打开文件夹、在项目目录启动终端，或复制常用代码。Desk Edge 常驻屏幕边缘，支持自定义配色、模块和快捷键。
 
-**[下载 Windows x64 单文件版](https://github.com/dao81438/desk-edge/releases/latest/download/DesktopPanel.exe)** · [English](docs/english.md) · [实现与验证](docs/engineering.md)
+**[下载 Windows x64 单文件版](https://github.com/dao81438/desk-edge/releases/latest/download/DesktopPanel.exe)** · [English](docs/english.md) · [实现与验证](docs/engineering.md) · [扩展指南](extensions/README.md)
 
-![午夜蓝紫主题下的开发工具设计预览，实际界面为中文](docs/developer-tools.svg)
+![快速搜索设计预览，快捷键可自行设置](docs/quick-search.svg)
 
-[下载 Windows 运行包](https://github.com/dao81438/desk-edge/releases) · [初版界面预览](docs/desktop-panel-preview.svg) · [设置窗口设计](docs/settings-window-preview.svg)
+## 试用快速搜索
+
+从面板左下角的放大镜或托盘菜单打开「快速搜索」。在「面板设置 → 窗口」可以另设一个全局组合键，例如 Ctrl + Alt + K。默认由你选择组合键，面板收起时也可以搜索。
+
+| 想做什么 | 操作 |
+| --- | --- |
+| 打开项目 | 先在「快捷启动」中添加项目文件夹。搜索项目名，按 Enter 打开文件夹，按 Ctrl + Enter 在其中打开命令提示符。 |
+| 运行已保存的命令 | 搜索命令名称或工作目录。选中后按 Enter 执行。Ctrl + Enter 仅打开对应目录的终端。 |
+| 复制模板 | 搜索片段名或正文，按 Enter 复制到剪贴板。 |
+| 找到工具 | 搜索 JSON、Base64、设置或模块名。用 ↑ ↓ 选择，Esc 关闭。 |
+
+空格分开的关键词可跨字段匹配，例如 `lab folder`。搜索范围是本机已保存的条目和可见模块。名称完全匹配的条目排在前面。
 
 ## 第一次使用
 
-1. 下载并运行 `DesktopPanel.exe`，在「面板设置 → 窗口」录入一个空闲的组合键。
+1. 下载并运行 `DesktopPanel.exe`，在「面板设置 → 窗口」配置面板收放和快速搜索各自的快捷键。
 2. 打开「开发工具 → 文本转换」，粘贴 `{"course":"CS101","week":3}`，选择 JSON 缩进后点击「转换」。点击「复制结果」即可粘贴回编辑器。
 3. 用「保存片段」给输入内容命名。下次从「代码片段」按名称或正文检索，可以直接复制，也可以从转换窗口填入。
 4. 在「模块」里隐藏不用的模块并调整顺序。在「外观」里选择黑色、白色或午夜蓝紫，再调整卡片和背景的透明度。
 
 转换在本机完成，单次输入最多 262144 个 UTF-16 代码单元。转换窗口记住上次使用的工具和缩进。输入暂存至退出程序，主动保存的片段以明文写入本机设置，适合存放常用模板。
+
+![开发工具设计预览](docs/developer-tools.svg)
 
 ## 使用
 

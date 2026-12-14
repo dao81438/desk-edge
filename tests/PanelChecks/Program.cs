@@ -68,6 +68,19 @@ Equal(false, (example with { Links = [new("Local executable", "file:///C:/app.ex
 Equal(false, (example with { Checklist = [new("same", "One"), new("same", "Two")] }).IsValid,
     "checklist entries need stable unique IDs");
 
+var project = new SearchItem("OS Lab", @"D:\Projects\os-lab", "folder", "", "打开",
+    Shortcut: new Shortcut("OS Lab", ShortcutKind.Folder, @"D:\Projects\os-lab"));
+var snippetHit = new SearchItem("Starter", "复制代码片段", "snippet", "", "复制",
+    Snippet: new Snippet("Starter", "OS Lab 模板"));
+var prefixHit = new SearchItem("OS Lab tests", "run", "command", "", "运行");
+SearchItem[] searchIndex = [snippetHit, prefixHit, project];
+Equal(true, SearchItem.Find(searchIndex, "os lab").SequenceEqual([project, prefixHit, snippetHit]),
+    "rank title before prefix and body");
+Equal(project, SearchItem.Find(searchIndex, "projects   LAB").Single(), "multi-field query");
+Equal(snippetHit, SearchItem.Find(searchIndex, "模板 snippet").Single(), "snippet contents and type");
+Equal(0, SearchItem.Find(searchIndex, "no such item").Count(), "no matches");
+Equal(true, SearchItem.Find(searchIndex, " ").SequenceEqual(searchIndex), "preserve user order");
+Equal(true, project.HasTerminal && !snippetHit.HasTerminal, "only project entries support terminals");
 var sampleCode = "中文 & C++ / % 😃";
 foreach (var (encode, decode) in new[] { (Conversion.Base64Encode, Conversion.Base64Decode), (Conversion.UrlEncode, Conversion.UrlDecode) })
 {
@@ -113,6 +126,7 @@ try
     store.Value.Memos.Add("带中文的备忘");
     store.Value.CalendarNotes[new DateOnly(2026, 12, 12)] = "今日备注";
     store.Value.OpenHotKey = hotKey;
+    store.Value.SearchHotKey = new PanelHotKey(HotKeyModifiers.Control | HotKeyModifiers.Alt, 0x4B);
     store.Value.BackgroundAppearance = new LayerAppearance("#334455", 0.68);
     store.Value.CardAppearance = new LayerAppearance("#223344", 0);
     store.Value.EdgeMarkerAppearance = new LayerAppearance("#d211ed", 0.45);
@@ -140,6 +154,7 @@ try
     Equal(store.Value.ClockDraft, loaded.ClockDraft, "multiline clock draft round trip preserves whitespace");
     Equal("带中文的备忘", loaded.Memos.Single(), "memo round trip");
     Equal("今日备注", loaded.CalendarNotes[new DateOnly(2026, 12, 12)], "dated note round trip");
+    Equal(store.Value.SearchHotKey, loaded.SearchHotKey, "separate search hotkey");
     Equal(hotKey, loaded.OpenHotKey, "hotkey round trip");
     Equal(true, loaded.AutoHide, "auto-hide setting round trip");
     Equal(75, loaded.AutoHideSeconds, "auto-hide duration round trip");
