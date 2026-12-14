@@ -19,7 +19,7 @@ namespace DesktopPanel;
 
 internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : PanelCard("media", "媒体控制")
 {
-    private sealed record View(Button Source, TextBlock Title, TextBlock Artist, TextBlock State, Image Art, TextBlock Placeholder,
+    private sealed record View(Button Source, TextBlock Title, TextBlock Artist, TextBlock State, Image Art, FrameworkElement Placeholder,
         Button Previous, Button Play, Button Next, StackPanel? PlayerList);
 
     private readonly Dictionary<string, string> labels = new(StringComparer.OrdinalIgnoreCase);
@@ -54,13 +54,22 @@ internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : Pa
         var sourceLabel = Ui.Text("选择播放器");
         sourceLabel.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(Control.Foreground)) { Source = source });
         source.Content = sourceLabel;
-        body.Children.Add(Ui.Split(Ui.Text(Title, 15, true), source));
+        body.Children.Add(Ui.Split(Ui.ModuleTitle(Id, Title), source));
         Ui.Gap(body, 11);
 
         var art = new Image { Stretch = Stretch.UniformToFill, Width = 54, Height = 54, Visibility = Visibility.Collapsed };
-        var placeholder = Ui.Icon("\uE8D6", 22);
-        placeholder.HorizontalAlignment = HorizontalAlignment.Center;
-        placeholder.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
+        art.Clip = new RectangleGeometry(new Rect(0, 0, 54, 54), 11, 11);
+        var placeholder = new Grid();
+        foreach (var size in new[] { 46, 38, 30 })
+        {
+            var ring = new System.Windows.Shapes.Ellipse
+                { Width = size, Height = size, StrokeThickness = 2, Opacity = 0.25 };
+            ring.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Accent");
+            placeholder.Children.Add(ring);
+        }
+        var note = PanelIcons.Draw("media");
+        note.VerticalAlignment = VerticalAlignment.Center;
+        placeholder.Children.Add(note);
         var artStack = new Grid();
         artStack.Children.Add(placeholder);
         artStack.Children.Add(art);
@@ -84,7 +93,8 @@ internal sealed class MediaCard(PreferencesStore store, Action showPlayers) : Pa
 
         var previous = Ui.IconButton("\uE892", "上一首", () => _ = ControlAsync("previous"));
         var play = Ui.IconButton("\uE768", "播放", () => _ = ControlAsync("play"), true);
-        play.Width = 44;
+        play.Width = 62;
+        play.Height = 40;
         var next = Ui.IconButton("\uE893", "下一首", () => _ = ControlAsync("next"));
         previous.IsEnabled = play.IsEnabled = next.IsEnabled = false;
         var controls = Ui.Buttons(previous, play, next);

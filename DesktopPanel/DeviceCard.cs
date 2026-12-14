@@ -11,6 +11,8 @@ internal sealed class DeviceCard(Action showDetails) : PanelCard("device", "设�
 {
     private sealed record View(TextBlock Cpu, TextBlock Memory, TextBlock? MemoryDetail, TextBlock Battery, TextBlock? Disk);
     private View? view;
+    private readonly System.Windows.Media.ScaleTransform cpuFill = new(0, 1);
+    private readonly System.Windows.Media.ScaleTransform ramFill = new(0, 1);
     private (ulong Total, ulong Idle)? sample;
     private DateTimeOffset lastSample;
     private DateTimeOffset nextDisk;
@@ -32,9 +34,11 @@ internal sealed class DeviceCard(Action showDetails) : PanelCard("device", "设�
         battery.Visibility = Visibility.Collapsed;
         if (!detailed)
         {
-            body.Children.Add(Ui.Split(Ui.Text(Title, 15, true), Ui.Button("详情 ›", showDetails)));
+            body.Children.Add(Ui.Split(Ui.ModuleTitle(Id, Title), Ui.Button("详情 ›", showDetails)));
             Ui.Gap(body, 8);
-            body.Children.Add(Ui.Buttons(Ui.Text("CPU", 12, muted: true), cpu, Ui.Text("   内存", 12, muted: true), ram));
+            cpuFill.ScaleX = ramFill.ScaleX = 0;
+            body.Children.Add(Meter("CPU", cpu, cpuFill));
+            body.Children.Add(Meter("内存", ram, ramFill));
             body.Children.Add(battery);
             view = new View(cpu, ram, null, battery, null);
         }
@@ -79,12 +83,14 @@ internal sealed class DeviceCard(Action showDetails) : PanelCard("device", "设�
             if (sample is { } previous && total > previous.Total && idle.Value >= previous.Idle)
             {
                 double usage = 1 - (idle.Value - previous.Idle) / (double)(total - previous.Total);
-                view.Cpu.Text = Math.Round(100 * Math.Clamp(usage, 0, 1)) + "%";
+                cpuFill.ScaleX = Math.Clamp(usage, 0, 1);
+                view.Cpu.Text = Math.Round(100 * cpuFill.ScaleX) + "%";
             }
             sample = (total, idle.Value);
         }
         else
         {
+            cpuFill.ScaleX = 0;
             view.Cpu.Text = "—";
             sample = null;
         }
@@ -92,12 +98,14 @@ internal sealed class DeviceCard(Action showDetails) : PanelCard("device", "设�
         var state = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
         if (GlobalMemoryStatusEx(ref state))
         {
+            ramFill.ScaleX = state.Load / 100.0;
             view.Memory.Text = state.Load + "%";
             if (view.MemoryDetail is not null)
                 view.MemoryDetail.Text = $"{Gib(state.TotalPhysical - state.AvailablePhysical)} / {Gib(state.TotalPhysical)} GB";
         }
         else
         {
+            ramFill.ScaleX = 0;
             view.Memory.Text = "—";
             if (view.MemoryDetail is not null)
                 view.MemoryDetail.Text = "无法读取";
@@ -118,6 +126,24 @@ internal sealed class DeviceCard(Action showDetails) : PanelCard("device", "设�
             view.Disk.Text = DiskStatus();
         }
         return Task.CompletedTask;
+    }
+
+    private static FrameworkElement Meter(string title, TextBlock value, System.Windows.Media.ScaleTransform fill)
+    {
+        var label = Ui.Text(title, 13, muted: true);
+        label.Width = 56;
+        value.Width = 75;
+        value.TextAlignment = TextAlignment.Right;
+        var level = new Border { CornerRadius = new CornerRadius(4), RenderTransform = fill };
+        level.SetResourceReference(Border.BackgroundProperty, "Accent");
+        var track = new Border { CornerRadius = new CornerRadius(4), Height = 7, Child = level };
+        track.SetResourceReference(Border.BackgroundProperty, "SettingsTrack");
+        var row = new DockPanel { MinHeight = 32 };
+        row.Children.Add(label);
+        DockPanel.SetDock(value, Dock.Right);
+        row.Children.Add(value);
+        row.Children.Add(track);
+        return row;
     }
 
     private static Border Metric(string name, TextBlock value, TextBlock note)

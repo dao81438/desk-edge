@@ -9,10 +9,11 @@ namespace DesktopPanel;
 // A common 20-unit grid keeps the icons independent of installed symbol fonts.
 internal static class PanelIcons
 {
-    internal static Path Draw(string id, Control owner)
+    internal static Path Draw(string id, Control? owner = null)
     {
         var data = id switch
         {
+            "snippet" => "M5,2 H15 V18 L10,14 5,18 Z M8,6 H12 M8,9 H11",
             "timer" => "M10,5 A6.5,6.5 0 1 1 9.99,5 Z M8,2 H12 M10,2 V5 M15,6 L17,4 M10,11 L13,8",
             "calendar" => "M3,4 H17 V17 H3 Z M3,8 H17 M7,2 V6 M13,2 V6 M7,11 h1 M11,11 h1 M7,14 h1",
             "editor" => "M3,17 L4,13 14,3 17,6 7,16 Z M12,5 L15,8 M11,17 H17",
@@ -31,7 +32,10 @@ internal static class PanelIcons
             StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
             StrokeLineJoin = PenLineJoin.Round,
         };
-        icon.SetBinding(Shape.StrokeProperty, new Binding(nameof(Control.Foreground)) { Source = owner });
+        if (owner is null)
+            icon.SetResourceReference(Shape.StrokeProperty, "Accent");
+        else
+            icon.SetBinding(Shape.StrokeProperty, new Binding(nameof(Control.Foreground)) { Source = owner });
         return icon;
     }
 }

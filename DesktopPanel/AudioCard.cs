@@ -54,7 +54,7 @@ internal sealed class AudioCard(Action showMixer) : PanelCard("audio", "系统�
 
         if (!detailed)
         {
-            body.Children.Add(Ui.Split(Ui.Text(Title, 15, true), Ui.Button("应用混音 ›", showMixer)));
+            body.Children.Add(Ui.Split(Ui.ModuleTitle(Id, Title), Ui.Button("应用混音 ›", showMixer)));
             Ui.Gap(body, 7);
         }
 

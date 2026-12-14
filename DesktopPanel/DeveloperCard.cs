@@ -16,12 +16,30 @@ internal sealed class DeveloperCard(Window owner, PreferencesStore store) : Pane
     public override FrameworkElement Build(bool detailed)
     {
         var body = Ui.Stack();
-        body.Children.Add(Ui.Text(Title, 15, true));
+        body.Children.Add(Ui.ModuleTitle(Id, Title));
         Ui.Gap(body);
-        body.Children.Add(Ui.Button("文本转换", OpenTools, true));
+        body.Children.Add(Tool("developer", "文本转换", "JSON · Base64 · URL", OpenTools));
         Ui.Gap(body);
-        body.Children.Add(Ui.Button("代码片段", () => new SnippetWindow(owner, store, null).ShowDialog()));
+        body.Children.Add(Tool("snippet", "代码片段", "搜索、保存和复制模板",
+            () => new SnippetWindow(owner, store, null).ShowDialog()));
         return Ui.Box(body);
+    }
+
+    private static Button Tool(string icon, string title, string description, Action open)
+    {
+        var button = Ui.Button(title, open);
+        button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        var labels = Ui.Stack();
+        labels.Children.Add(Ui.Text(title, 14, true));
+        labels.Children.Add(Ui.Text(description, 12, muted: true));
+        var row = new DockPanel();
+        var mark = PanelIcons.Draw(icon);
+        mark.Margin = new Thickness(3, 0, 14, 0);
+        mark.VerticalAlignment = VerticalAlignment.Center;
+        row.Children.Add(mark);
+        row.Children.Add(labels);
+        button.Content = Ui.Split(row, Ui.Icon("\uE76C", 12));
+        return button;
     }
 
     internal void OpenTools()

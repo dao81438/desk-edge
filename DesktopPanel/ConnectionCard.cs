@@ -41,11 +41,11 @@ internal sealed class ConnectionCard(Action showDetails) : PanelCard("connection
 
         if (!detailed)
         {
-            summary.MaxWidth = 143;
             var open = Ui.Button("连接详情", showDetails);
-            open.Content = Ui.Buttons(summary, Ui.Icon("\uE76C", 11));
-            open.ToolTip = "连接详情";
-            body.Children.Add(Ui.Split(Ui.Text(Title, 15, true), open));
+            body.Children.Add(Ui.Split(Ui.ModuleTitle(Id, Title), open));
+            Ui.Gap(body, 10);
+            body.Children.Add(summary);
+            body.Children.Add(Ui.Note("Wi-Fi  ·  蓝牙  ·  VPN  ·  飞行模式"));
             view = new View(summary, null, null, null, null, null);
             return Ui.Box(body);
         }

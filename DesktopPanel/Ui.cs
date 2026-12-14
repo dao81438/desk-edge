@@ -97,6 +97,21 @@ internal static class Ui
         return button;
     }
 
+    public static FrameworkElement ModuleTitle(string id, string title)
+    {
+        var badge = new Border
+        {
+            Width = 32, Height = 32, CornerRadius = new CornerRadius(10),
+            Child = PanelIcons.Draw(id), Margin = new Thickness(0, 0, 9, 0),
+        };
+        badge.SetResourceReference(Border.BackgroundProperty, "SettingsAccentSoft");
+        var row = new DockPanel { VerticalAlignment = VerticalAlignment.Center };
+        row.Children.Add(badge);
+        row.Children.Add(Text(title, 15, true));
+        return new Viewbox { Child = row, StretchDirection = StretchDirection.DownOnly,
+            HorizontalAlignment = HorizontalAlignment.Left };
+    }
+
     public static StackPanel Stack(double top = 0) => new() { Margin = new Thickness(0, top, 0, 0) };
 
     public static Border Box(UIElement child, bool spaced = true)

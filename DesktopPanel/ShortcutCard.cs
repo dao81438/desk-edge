@@ -19,14 +19,29 @@ internal sealed class ShortcutCard(PreferencesStore store, Action showDetails, A
         if (!detailed)
         {
             var manage = Ui.Button("管理 ›", showDetails);
-            column.Children.Add(Ui.Split(Ui.Text(Title, 15, true), manage));
+            column.Children.Add(Ui.Split(Ui.ModuleTitle(Id, Title), manage));
             Ui.Gap(column, 6);
             if (store.Value.Shortcuts.Count == 0)
                 column.Children.Add(Ui.Button("添加快捷方式", () => Edit(null), true));
             else
             {
-                var links = Ui.Buttons(store.Value.Shortcuts.Take(5).Select(item =>
-                    (UIElement)Ui.IconButton(Glyph(item.Kind), item.Title, () => Launch(item))).ToArray());
+                var links = new System.Windows.Controls.Primitives.UniformGrid
+                    { Columns = Math.Min(2, store.Value.Shortcuts.Count) };
+                foreach (var item in store.Value.Shortcuts.Take(5))
+                {
+                    var link = Ui.Button(item.Title, () => Launch(item));
+                    link.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+                    link.Margin = new Thickness(2);
+                    link.ToolTip = item.Title;
+                    var row = new DockPanel();
+                    var kind = Ui.Icon(Glyph(item.Kind));
+                    kind.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
+                    kind.Margin = new Thickness(0, 0, 8, 0);
+                    row.Children.Add(kind);
+                    row.Children.Add(Ui.Text(item.Title));
+                    link.Content = row;
+                    links.Children.Add(link);
+                }
                 column.Children.Add(links);
             }
         }
