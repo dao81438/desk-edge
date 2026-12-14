@@ -119,6 +119,9 @@ internal sealed class Preferences
     public PanelHotKey? OpenHotKey { get; set; }
     public PanelTypeface Typeface { get; set; } = new(null, null);
     public ClockAlarm? Alarm { get; set; }
+    public List<Snippet> Snippets { get; set; } = [];
+    public Conversion LastConversion { get; set; }
+    public int JsonIndent { get; set; } = 2;
     public string ClockDraft { get; set; } = "";
     // Preserve notes written by versions that included the memo editor.
     public List<string> Memos { get; set; } = new();
@@ -173,6 +176,12 @@ internal sealed class PreferencesStore
         Value.CardAppearance = Value.CardAppearance?.Normalized();
         Value.EdgeMarkerAppearance = Value.EdgeMarkerAppearance?.Normalized();
         Value.Typeface = (Value.Typeface ?? new(null, null)).Normalized();
+        Value.Snippets = (Value.Snippets ?? []).Where(item => item is not null &&
+            !string.IsNullOrWhiteSpace(item.Name) && !string.IsNullOrEmpty(item.Body)).ToList();
+        if (!Enum.IsDefined(Value.LastConversion))
+            Value.LastConversion = Conversion.PrettyJson;
+        if (Value.JsonIndent is not (2 or 4))
+            Value.JsonIndent = 2;
         Value.ClockDraft ??= "";
         Value.Memos = (Value.Memos ?? []).Where(text => !string.IsNullOrWhiteSpace(text)).ToList();
         Value.CalendarNotes = (Value.CalendarNotes ?? []).Where(note => !string.IsNullOrWhiteSpace(note.Value)).ToDictionary();

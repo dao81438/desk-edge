@@ -54,6 +54,7 @@ internal static class Ui
     public static string ModuleGlyph(string id) => id switch
     {
         "clock" => "\uE917",
+        "developer" => "\uE943",
         "media" => "\uE8D6",
         "audio" => "\uE767",
         "shortcuts" => "\uE756",

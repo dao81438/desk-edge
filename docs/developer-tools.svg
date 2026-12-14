@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" font-family="Segoe UI,Arial,sans-serif">
+<title>Desk Edge · Developer tools concept in the Midnight theme</title>
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#15182e"/><stop offset="1" stop-color="#363766"/></linearGradient>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#afaaff" opacity=".2"/></pattern>
+ <g id="field"><rect width="420" height="108" rx="10" fill="#20253b" stroke="#3f4764"/></g>
+</defs>
+<rect width="1120" height="500" rx="22" fill="url(#sky)"/><rect width="1120" height="500" rx="22" fill="url(#dots)"/>
+<g fill="#f3f5ff">
+<g transform="translate(54 108)">
+<rect width="64" height="64" rx="18" fill="#b9afff"/><path d="M27 20L15 32l12 12m10-24 12 12-12 12" stroke="#222048" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text y="142" font-size="66" font-weight="700" letter-spacing="-3">Desk Edge</text>
+<text y="190" font-size="25">Developer tools for Windows</text>
+<text y="234" font-size="17" fill="#c1c7e4">Offline conversions · Searchable snippets</text>
+</g>
+<g transform="translate(524 30)" font-size="15">
+<rect x="10" y="10" width="500" height="440" rx="22" fill="#101328" opacity=".55"/>
+<rect width="500" height="440" rx="22" fill="#15192c" stroke="#515773"/>
+<text x="40" y="46" font-size="22" font-weight="600">Developer tools</text><path d="M444 29l14 14m0-14-14 14" stroke="#abb4d3" stroke-width="2"/>
+<rect x="40" y="68" width="276" height="37" rx="9" fill="#303650"/><text x="55" y="92">JSON · Format</text><path d="M289 84l5 5 5-5" stroke="#ccc" fill="none"/>
+<rect x="326" y="68" width="134" height="37" rx="9" fill="#303650"/><text x="356" y="92">Snippets</text>
+<use href="#field" x="40" y="119"/><use href="#field" x="40" y="278"/>
+<g font-family="Consolas,monospace" font-size="16"><text x="56" y="150">{"course":"CS101","week":3}</text>
+<text x="56" y="301">{<tspan x="76" dy="22">"course": "CS101",</tspan><tspan x="76" dy="22">"week": 3</tspan><tspan x="56" dy="22">}</tspan></text></g>
+<rect x="40" y="236" width="104" height="34" rx="8" fill="#b9afff"/><text x="62" y="258" fill="#191a32">Convert</text>
+<text x="163" y="258">Save snippet</text><text x="354" y="258">Copy result</text>
+<text x="40" y="417" fill="#abb4d3">JSON · 2 spaces</text>
+</g></g></svg>

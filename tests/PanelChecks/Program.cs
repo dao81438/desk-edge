@@ -53,7 +53,7 @@ Equal(new PanelTypeface(null, null, 13), new PanelTypeface(null, "invalid", 100)
 
 var catalog = ExtensionRepository.ParseCatalog(ReadResource("ExtensionCatalog.json"));
 var example = ExtensionRepository.ParseManifest(ReadResource("ExampleExtension.json"));
-var source = catalog.Single().Source;
+var source = catalog.Single(item => item.Source.ManifestPath == "extensions/examples/focus-checklist.json").Source;
 Equal("https://raw.githubusercontent.com/dao81438/desk-edge/main/extensions/examples/focus-checklist.json",
     source.RawUri.AbsoluteUri, "curated GitHub source resolves directly to the manifest");
 Equal(new ExtensionSource("https://github.com/owner/repo", "HEAD", "desk-edge-extension.json"),
@@ -68,6 +68,29 @@ Equal(false, (example with { Links = [new("Local executable", "file:///C:/app.ex
 Equal(false, (example with { Checklist = [new("same", "One"), new("same", "Two")] }).IsValid,
     "checklist entries need stable unique IDs");
 
+var sampleCode = "中文 & C++ / % 😃";
+foreach (var (encode, decode) in new[] { (Conversion.Base64Encode, Conversion.Base64Decode), (Conversion.UrlEncode, Conversion.UrlDecode) })
+{
+    var encoded = DeveloperTools.Transform(encode, sampleCode, 2);
+    Equal(sampleCode, DeveloperTools.Transform(decode, encoded, 2), "Unicode encoding round trip");
+}
+var sampleJson = """{"n":9007199254740993,"name":"中文"}""";
+var pretty = DeveloperTools.Transform(Conversion.PrettyJson, sampleJson, 4);
+Equal(true, pretty.Contains("    \"n\""), "custom JSON indentation");
+Equal(sampleJson, DeveloperTools.Transform(Conversion.CompactJson, pretty, 2), "lossless JSON formatting");
+try
+{
+    DeveloperTools.Transform(Conversion.PrettyJson, "{", 2);
+    throw new InvalidOperationException("Invalid JSON must fail");
+}
+catch (JsonException) { }
+try
+{
+    DeveloperTools.Transform(Conversion.Base64Decode, "/w==", 2);
+    throw new InvalidOperationException("Invalid UTF-8 must fail");
+}
+catch (System.Text.DecoderFallbackException) { }
+Equal(true, ReadTheme("midnight").IsValid(), "midnight theme");
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {
@@ -80,6 +103,9 @@ try
     store.Value.AutoHide = true;
     store.Value.AutoHideSeconds = 75;
     Equal<LayerAppearance?>(null, store.Value.BackgroundAppearance, "legacy settings use the theme background");
+    store.Value.Snippets.Add(new("Demo", sampleCode));
+    store.Value.JsonIndent = 4;
+    store.Value.LastConversion = Conversion.UrlDecode;
     store.Value.Theme = "light";
     store.Value.Typeface = new PanelTypeface("Segoe UI", "#AABBCC", 19);
     store.Value.Alarm = new ClockAlarm(new DateTimeOffset(2026, 12, 12, 18, 20, 0, TimeSpan.Zero), "测试提醒");
@@ -102,6 +128,9 @@ try
     store.Value.Shortcuts.Add(command);
     Equal(true, store.Save(), "write configuration");
     var loaded = new PreferencesStore(temp).Value;
+    Equal(true, loaded.Snippets.Single().Matches("c++"), "search restored snippet body");
+    Equal(4, loaded.JsonIndent, "JSON indentation restored");
+    Equal(Conversion.UrlDecode, loaded.LastConversion, "last tool restored");
     Equal("light", loaded.Theme, "theme round trip");
     Equal(source, loaded.Extensions.Single().Source, "installed source round trip");
     Equal(example.CardId, loaded.Extensions.Single().Manifest.CardId, "extension module remains available offline");
@@ -184,7 +213,7 @@ if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("PANEL_TES
     }
     Equal(false, AutoStart.Read().Enabled, "autostart is off after removal");
 }
-Console.WriteLine("Panel checks passed: placement, hover, auto-hide settings, global shortcut settings, appearance, clock, calendar, browser shortcuts, GitHub extensions, themes and Wi-Fi struct layouts.");
+Console.WriteLine("Panel checks passed: placement, hover, auto-hide settings, global shortcut settings, appearance, clock, calendar, browser shortcuts, GitHub extensions, conversions, snippets, themes and Wi-Fi struct layouts.");
 
 static byte[] ReadResource(string name)
 {

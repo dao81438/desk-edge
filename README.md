@@ -1,8 +1,24 @@
 # Desk Edge · 桌边面板
 
-面向 Windows 11 x64 的桌面组件。默认放在主屏幕右侧，从任务栏和 Alt+Tab 列表中隐藏。
+[![Windows checks](https://github.com/dao81438/desk-edge/actions/workflows/checks.yml/badge.svg)](https://github.com/dao81438/desk-edge/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/dao81438/desk-edge)](https://github.com/dao81438/desk-edge/releases/latest)
+
+把常用开发工具放在 Windows 11 屏幕边缘。按快捷键展开，整理一段 JSON、查找代码片段，或从项目目录运行一条命令。面板默认从任务栏和 Alt+Tab 隐藏。
+
+**[下载 Windows x64 单文件版](https://github.com/dao81438/desk-edge/releases/latest/download/DesktopPanel.exe)** · [English](docs/english.md) · [实现与验证](docs/engineering.md)
+
+![午夜蓝紫主题下的开发工具设计预览，实际界面为中文](docs/developer-tools.svg)
 
 [下载 Windows 运行包](https://github.com/dao81438/desk-edge/releases) · [初版界面预览](docs/desktop-panel-preview.svg) · [设置窗口设计](docs/settings-window-preview.svg)
+
+## 第一次使用
+
+1. 下载并运行 `DesktopPanel.exe`，在「面板设置 → 窗口」录入一个空闲的组合键。
+2. 打开「开发工具 → 文本转换」，粘贴 `{"course":"CS101","week":3}`，选择 JSON 缩进后点击「转换」。点击「复制结果」即可粘贴回编辑器。
+3. 用「保存片段」给输入内容命名。下次从「代码片段」按名称或正文检索，可以直接复制，也可以从转换窗口填入。
+4. 在「模块」里隐藏不用的模块并调整顺序。在「外观」里选择黑色、白色或午夜蓝紫，再调整卡片和背景的透明度。
+
+转换在本机完成，单次输入最多 262144 个 UTF-16 代码单元。转换窗口记住上次使用的工具和缩进。输入暂存至退出程序，主动保存的片段以明文写入本机设置，适合存放常用模板。
 
 ## 使用
 
@@ -15,6 +31,7 @@
 | 卡片 | 操作 |
 | --- | --- |
 | 时钟 | 查看本地时间，设置倒计时或指定时间提醒，编辑文字草稿。文字编辑区会自动保存草稿，也可另存为 UTF-8 TXT。日历会在有备注的日期显示摘要，选中日期可查看和编辑完整备注。 |
+| 开发工具 | 格式化或压缩 JSON、转换 UTF-8 Base64 和 URL 参数，保存、检索和复制代码片段。 |
 | 媒体控制 | 播放、暂停、切歌，或在播放器选择中固定某款已建立媒体会话的应用。曲名、封面和可用按钮由播放器提供。 |
 | 系统音量 | 调节默认输出设备的主音量。打开「应用混音」可分别调节已建立音频会话的应用，也可单独静音。 |
 | 快捷启动 | 添加时选择应用、文件夹、网址或命令行。应用、文件夹和自定义浏览器可在面板的路径选择器中浏览，也可输入完整路径。网址可直接输入，并为每条网址选择系统默认浏览器或指定浏览器。命令行支持参数，可填写或浏览选择工作目录，从该目录打开 Windows 命令提示符执行。打开「管理」可排序、编辑或移除快捷方式。 |

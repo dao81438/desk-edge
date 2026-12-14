@@ -21,7 +21,7 @@ internal sealed class ThemeCatalog
     {
         themes.Clear();
         var assembly = Assembly.GetExecutingAssembly();
-        foreach (string id in new[] { "dark", "light" })
+        foreach (string id in new[] { "dark", "light", "midnight" })
         {
             using var stream = assembly.GetManifestResourceStream($"DesktopPanel.Themes.{id}.json")!;
             themes.Add(id, JsonSerializer.Deserialize<ThemeDefinition>(stream)!);

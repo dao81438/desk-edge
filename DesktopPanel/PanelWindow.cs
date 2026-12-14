@@ -66,6 +66,7 @@ internal sealed class PanelWindow : Window
         Topmost = Options.Pinned;
 
         Register(new ClockCard(store, this, NotifyClock, Save));
+        Register(new DeveloperCard(this, store));
         Register(new MediaCard(store, () => OpenCard("media")));
         Register(new AudioCard(() => OpenCard("audio")));
         Register(new ShortcutCard(store, () => OpenCard("shortcuts"), Render, Save));

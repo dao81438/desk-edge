@@ -1,0 +1,14 @@
+{
+  "Name": "午夜蓝紫",
+  "Surface": "#15192C",
+  "Opacity": 0.94,
+  "Card": "#A1AAFF",
+  "CardOpacity": 0.09,
+  "Border": "#454D69",
+  "Text": "#F3F5FF",
+  "Muted": "#ABB4D3",
+  "Accent": "#B9AFFF",
+  "AccentText": "#191A32",
+  "Radius": 12,
+  "Spacing": 10
+}
