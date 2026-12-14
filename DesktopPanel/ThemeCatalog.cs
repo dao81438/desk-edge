@@ -70,7 +70,9 @@ internal sealed class ThemeCatalog
         var cards = Layer(preferences, AppearanceLayer.Cards);
         var marker = Layer(preferences, AppearanceLayer.EdgeMarker);
         var resources = Application.Current.Resources;
-        resources["Surface"] = Brush(background.Color, background.Opacity);
+        resources["Surface"] = preferences.SolidBackground
+            ? Brush("#" + background.Color[^6..])
+            : Brush(background.Color, background.Opacity);
         resources["SettingsSurface"] = Brush(theme.Surface);
         resources["SettingsWindowSurface"] = Brush(theme.Surface, Math.Clamp(theme.Opacity + 0.03, 0.80, 1));
         resources["SettingsCard"] = Brush(theme.Card, Math.Clamp(theme.CardOpacity, 0, 1));

@@ -53,6 +53,15 @@ internal sealed class SettingsWindow : ThemedWindow
         var background = BuildAppearance("面板背景", AppearanceLayer.Background);
         syncBackground = background.Sync;
         var tones = Ui.Stack();
+        var solid = Toggle("实色背景（关闭后恢复下方的不透明度）");
+        solid.IsChecked = store.Value.SolidBackground;
+        solid.Click += (_, _) =>
+        {
+            store.Value.SolidBackground = solid.IsChecked == true;
+            themes.Apply(store.Value);
+            panel.Save();
+        };
+        tones.Children.Add(solid);
         tones.Children.Add(background.View);
         AddDivider(tones, 4, 4);
         var components = BuildAppearance("组件卡片", AppearanceLayer.Cards);

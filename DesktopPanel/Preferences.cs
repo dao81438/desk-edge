@@ -159,6 +159,7 @@ internal sealed class Preferences
     // Preserve notes written by versions that included the memo editor.
     public List<string> Memos { get; set; } = new();
     public Dictionary<DateOnly, string> CalendarNotes { get; set; } = new();
+    public bool SolidBackground { get; set; }
     public LayerAppearance? BackgroundAppearance { get; set; }
     public LayerAppearance? CardAppearance { get; set; }
     public LayerAppearance? EdgeMarkerAppearance { get; set; }

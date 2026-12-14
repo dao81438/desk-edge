@@ -178,6 +178,8 @@ try
     store.Value.CalendarNotes[new DateOnly(2026, 12, 12)] = "今日备注";
     store.Value.OpenHotKey = hotKey;
     store.Value.SearchHotKey = new PanelHotKey(HotKeyModifiers.Control | HotKeyModifiers.Alt, 0x4B);
+    Equal(false, store.Value.SolidBackground, "existing profiles keep translucency");
+    store.Value.SolidBackground = true;
     store.Value.BackgroundAppearance = new LayerAppearance("#334455", 0.68);
     store.Value.CardAppearance = new LayerAppearance("#223344", 0);
     store.Value.EdgeMarkerAppearance = new LayerAppearance("#d211ed", 0.45);
@@ -209,6 +211,7 @@ try
     Equal(hotKey, loaded.OpenHotKey, "hotkey round trip");
     Equal(true, loaded.AutoHide, "auto-hide setting round trip");
     Equal(75, loaded.AutoHideSeconds, "auto-hide duration round trip");
+    Equal(true, loaded.SolidBackground, "solid mode persists without replacing custom opacity");
     Equal(store.Value.BackgroundAppearance, loaded.BackgroundAppearance, "background styling round trip");
     Equal(store.Value.CardAppearance, loaded.CardAppearance, "card styling and zero opacity round trip");
     Equal(new LayerAppearance("#D211ED", 0.45), loaded.GetAppearance(AppearanceLayer.EdgeMarker), "edge marker color and opacity round trip");
