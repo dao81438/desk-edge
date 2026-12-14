@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="520" viewBox="0 0 1240 520" font-family="Segoe UI, Noto Sans CJK SC, sans-serif">
+<title>Desk Edge · 桌边面板，山景时钟设计预览</title>
+<defs>
+  <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#0a2028"/><stop offset=".46" stop-color="#174954"/><stop offset=".85" stop-color="#89c6ac"/><stop offset="1" stop-color="#faddaa"/></linearGradient>
+  <radialGradient id="haze"><stop stop-color="#ffe1a1" stop-opacity=".85"/><stop offset="1" stop-color="#fbd798" stop-opacity="0"/></radialGradient>
+  <clipPath id="canvas"><rect width="1240" height="520" rx="24"/></clipPath>
+  <path id="pine" d="M0 0l-5 15 3-1-7 13 4-1-8 15 5-2-9 17H17L8 39l5 2-8-15 4 1-7-13 3 1z"/>
+  <path id="star" d="M0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0Q0 0 0-7Z"/>
+  <g id="dots" fill="#ebfff7"><circle cx="0" cy="0" r="2"/><circle cx="9" cy="0" r="2"/><circle cx="0" cy="9" r="2"/><circle cx="9" cy="9" r="2"/><circle cx="0" cy="18" r="2"/><circle cx="9" cy="18" r="2"/></g>
+</defs>
+<g clip-path="url(#canvas)">
+<rect width="1240" height="520" fill="url(#sky)"/>
+<ellipse cx="626" cy="400" rx="470" ry="260" fill="url(#haze)"/>
+<g fill="#d6fff0"><use xlink:href="#star" x="66" y="83"/><use xlink:href="#star" x="520" y="155"/><use xlink:href="#star" x="737" y="43"/><use xlink:href="#star" x="622" y="102"/><circle cx="190" cy="66" r="1.3"/><circle cx="347" cy="118" r="1.5"/><circle cx="573" cy="66" r="2"/><circle cx="453" cy="50" r="1"/><circle cx="1190" cy="119" r="2"/></g>
+<circle cx="623" cy="353" r="57" fill="#ffe7b7"/>
+<path fill="#68958a" d="M0 363L135 311 254 351 355 331 461 380 524 353 601 392 690 350 768 364 925 316 1060 345 1240 262V520H0Z"/>
+<path fill="#34666a" d="M0 311L183 377 261 357 348 402 435 368 582 422 720 380 850 411 1020 386 1240 316V520H0Z"/>
+<path fill="#1c474e" d="M0 348L163 395 288 401 424 444 540 427 640 446 855 387 1010 422 1240 354V520H0Z"/>
+<path fill="#0d2a32" d="M0 393Q240 420 400 470T850 459L1240 379V520H0Z"/>
+<g fill="#0d2a32">
+<use xlink:href="#pine" transform="translate(0 315.3) scale(1.61)"/>
+<use xlink:href="#pine" transform="translate(9 367.2) scale(0.61)"/>
+<use xlink:href="#pine" transform="translate(18 331.8) scale(1.35)"/>
+<use xlink:href="#pine" transform="translate(27 363.4) scale(0.74)"/>
+<use xlink:href="#pine" transform="translate(36 323.6) scale(1.57)"/>
+<use xlink:href="#pine" transform="translate(45 374.3) scale(0.59)"/>
+<use xlink:href="#pine" transform="translate(54 333.6) scale(1.43)"/>
+<use xlink:href="#pine" transform="translate(63 345.5) scale(1.22)"/>
+<use xlink:href="#pine" transform="translate(72 339.2) scale(1.38)"/>
+<use xlink:href="#pine" transform="translate(81 334.7) scale(1.50)"/>
+<use xlink:href="#pine" transform="translate(90 373.0) scale(0.77)"/>
+<use xlink:href="#pine" transform="translate(99 370.3) scale(0.85)"/>
+<use xlink:href="#pine" transform="translate(108 355.2) scale(1.18)"/>
+<use xlink:href="#pine" transform="translate(117 377.0) scale(0.78)"/>
+<use xlink:href="#pine" transform="translate(126 379.7) scale(0.75)"/>
+<use xlink:href="#pine" transform="translate(135 383.2) scale(0.71)"/>
+<use xlink:href="#pine" transform="translate(144 357.4) scale(1.26)"/>
+<use xlink:href="#pine" transform="translate(153 359.0) scale(1.26)"/>
+<use xlink:href="#pine" transform="translate(162 364.6) scale(1.18)"/>
+<use xlink:href="#pine" transform="translate(171 391.3) scale(0.68)"/>
+<use xlink:href="#pine" transform="translate(180 363.8) scale(1.26)"/>
+<use xlink:href="#pine" transform="translate(189 383.2) scale(0.90)"/>
+<use xlink:href="#pine" transform="translate(198 396.8) scale(0.66)"/>
+<use xlink:href="#pine" transform="translate(207 389.7) scale(0.83)"/>
+<use xlink:href="#pine" transform="translate(216 393.2) scale(0.79)"/>
+<use xlink:href="#pine" transform="translate(225 408.6) scale(0.51)"/>
+<use xlink:href="#pine" transform="translate(234 391.6) scale(0.88)"/>
+<use xlink:href="#pine" transform="translate(243 401.6) scale(0.71)"/>
+<use xlink:href="#pine" transform="translate(252 395.7) scale(0.86)"/>
+<use xlink:href="#pine" transform="translate(261 384.4) scale(1.12)"/>
+<use xlink:href="#pine" transform="translate(270 397.2) scale(0.89)"/>
+<use xlink:href="#pine" transform="translate(279 408.1) scale(0.71)"/>
+<use xlink:href="#pine" transform="translate(288 393.7) scale(1.02)"/>
+<use xlink:href="#pine" transform="translate(297 391.4) scale(1.10)"/>
+<use xlink:href="#pine" transform="translate(306 411.2) scale(0.74)"/>
+<use xlink:href="#pine" transform="translate(315 397.8) scale(1.03)"/>
+<use xlink:href="#pine" transform="translate(324 431.2) scale(0.40)"/>
+<use xlink:href="#pine" transform="translate(333 429.1) scale(0.47)"/>
+<use xlink:href="#pine" transform="translate(342 429.9) scale(0.48)"/>
+<use xlink:href="#pine" transform="translate(351 407.3) scale(0.97)"/>
+<use xlink:href="#pine" transform="translate(360 417.4) scale(0.80)"/>
+<use xlink:href="#pine" transform="translate(369 418.8) scale(0.80)"/>
+<use xlink:href="#pine" transform="translate(378 434.1) scale(0.52)"/>
+<use xlink:href="#pine" transform="translate(387 429.9) scale(0.64)"/>
+<use xlink:href="#pine" transform="translate(396 420.4) scale(0.86)"/>
+<use xlink:href="#pine" transform="translate(405 445.5) scale(0.39)"/>
+<use xlink:href="#pine" transform="translate(414 446.9) scale(0.39)"/>
+<use xlink:href="#pine" transform="translate(423 450.7) scale(0.34)"/>
+<use xlink:href="#pine" transform="translate(432 441.0) scale(0.57)"/>
+<use xlink:href="#pine" transform="translate(441 433.2) scale(0.76)"/>
+<use xlink:href="#pine" transform="translate(450 442.9) scale(0.59)"/>
+<use xlink:href="#pine" transform="translate(459 449.0) scale(0.50)"/>
+<use xlink:href="#pine" transform="translate(468 448.5) scale(0.54)"/>
+<use xlink:href="#pine" transform="translate(477 458.6) scale(0.37)"/>
+<use xlink:href="#pine" transform="translate(486 441.9) scale(0.73)"/>
+<use xlink:href="#pine" transform="translate(495 458.3) scale(0.44)"/>
+<use xlink:href="#pine" transform="translate(504 463.0) scale(0.37)"/>
+<use xlink:href="#pine" transform="translate(513 463.3) scale(0.40)"/>
+<use xlink:href="#pine" transform="translate(522 454.0) scale(0.62)"/>
+<use xlink:href="#pine" transform="translate(531 467.1) scale(0.38)"/>
+<use xlink:href="#pine" transform="translate(540 456.8) scale(0.62)"/>
+<use xlink:href="#pine" transform="translate(549 470.7) scale(0.37)"/>
+<use xlink:href="#pine" transform="translate(558 470.7) scale(0.40)"/>
+<use xlink:href="#pine" transform="translate(567 479.8) scale(0.25)"/>
+<use xlink:href="#pine" transform="translate(576 466.0) scale(0.56)"/>
+<use xlink:href="#pine" transform="translate(585 470.3) scale(0.50)"/>
+<use xlink:href="#pine" transform="translate(594 478.3) scale(0.37)"/>
+<use xlink:href="#pine" transform="translate(603 486.6) scale(0.24)"/>
+<use xlink:href="#pine" transform="translate(612 482.2) scale(0.36)"/>
+<use xlink:href="#pine" transform="translate(621 486.1) scale(0.31)"/>
+<use xlink:href="#pine" transform="translate(630 480.9) scale(0.44)"/>
+<use xlink:href="#pine" transform="translate(639 481.8) scale(0.46)"/>
+<use xlink:href="#pine" transform="translate(648 486.9) scale(0.39)"/>
+<use xlink:href="#pine" transform="translate(657 495.5) scale(0.24)"/>
+<use xlink:href="#pine" transform="translate(666 500.9) scale(0.17)"/>
+<use xlink:href="#pine" transform="translate(675 491.5) scale(0.38)"/>
+<use xlink:href="#pine" transform="translate(684 493.2) scale(0.38)"/>
+<use xlink:href="#pine" transform="translate(693 505.0) scale(0.18)"/>
+<use xlink:href="#pine" transform="translate(702 503.0) scale(0.25)"/>
+</g>
+<g fill="#f0fff6" transform="translate(85 152)">
+<text font-family="Segoe UI,DejaVu Sans,sans-serif" font-weight="700" font-size="87" letter-spacing="-5" y="62">Desk Edge</text>
+<text y="121" font-size="28" letter-spacing="1">贴在屏幕边缘的开发工具箱</text>
+</g>
+<g transform="translate(753 66)">
+<rect x="6" y="14" width="434" height="392" rx="27" fill="#08191c" opacity=".3"/>
+<rect width="434" height="392" rx="25" fill="#101715" fill-opacity=".96" stroke="#708a81"/>
+<use xlink:href="#dots" x="28" y="31" opacity=".65"/>
+<rect x="64" y="18" width="46" height="42" rx="13" fill="#b9efcc"/>
+<g fill="none" stroke="#dfebe7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#153629"><circle cx="87" cy="39" r="11"/><path d="M87 32v8l5 3"/></g>
+<path d="M143 32l-7 7 7 7m10-14 7 7-7 7M219 29v16a5 4 0 1 1-4-4h4m0-12 9 4M260 35h6l7-6v20l-7-6h-6zm18 0q4 4 0 8m4-12q8 8 0 16M322 32l9 7-9 7m12 0h9M382 35q12-11 24 0m-20 5q8-7 16 0m-12 5q4-4 8 0m-4 4h.1"/>
+</g>
+<rect x="17" y="78" width="400" height="236" rx="17" fill="#202b28" stroke="#36443f"/>
+<g fill="#b9efcc" transform="translate(270 93)">
+<circle cx="85" cy="44" r="26" opacity=".9"/>
+<path opacity=".28" d="M0 91L47 50 68 66 90 52 130 87V104H0Z"/>
+<path fill="#324b43" d="M0 100L34 78 51 85 95 61 130 77V104H0Z"/>
+<path fill="#202b28" d="M0 84Q60 85 130 95V105H0Z"/>
+<use xlink:href="#star" x="31" y="24"/><use xlink:href="#star" x="117" y="11"/>
+</g>
+<g fill="#f2faf6">
+<text x="40" y="169" font-size="64" font-weight="600" font-family="Segoe UI,DejaVu Sans" letter-spacing="-3">08:24</text><text x="237" y="169" font-size="23" fill="#b9efcc">36</text>
+<text x="42" y="205" font-size="17" fill="#b5c8c1">12 月 14 日 · 星期一</text>
+<g fill="#313d38" stroke="#46534e"><rect x="36" y="241" width="111" height="49" rx="11"/><rect x="160" y="241" width="111" height="49" rx="11"/><rect x="284" y="241" width="113" height="49" rx="11"/></g>
+<g font-size="17" text-anchor="middle"><text x="91" y="272">定时</text><text x="215" y="272">日历</text><text x="340" y="272">文字编辑</text></g>
+</g>
+<g fill="none" stroke="#b8ccc3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 352)">
+<circle cx="39" r="8"/><circle cx="39" r="13" stroke-dasharray="2 8" stroke-width="4"/>
+<circle cx="88" cy="-2" r="9"/><path d="M95 5l7 7M301-9h15m-13 0v11l-4 3h19l-4-3V-9m-5 14v7M351-2v-4a6 6 0 0 1 12 0v4m-15 0h18v13h-18zM401-9l9 9-9 9"/>
+</g></g>
+<rect x="1230" y="210" width="6" height="100" rx="3" fill="#ceffdb" opacity=".8"/>
+</g></svg>

@@ -7,7 +7,7 @@
 
 **[下载 Windows x64 单文件版](https://github.com/dao81438/desk-edge/releases/latest/download/DesktopPanel.exe)** · [English](docs/english.md) · [实现与验证](docs/engineering.md) · [扩展指南](extensions/README.md)
 
-![快速搜索设计预览，快捷键可自行设置](docs/quick-search.svg)
+![Desk Edge 贴边面板与时钟设计预览](docs/desk-edge.svg)
 
 ## 试用快速搜索
 
