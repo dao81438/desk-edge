@@ -37,13 +37,14 @@ internal sealed class ClockCard : PanelCard
     public override FrameworkElement Build(bool detailed)
     {
         var body = Ui.Stack();
-        var header = new Grid();
+        var header = new Grid { MinHeight = 102 };
         System.Windows.Automation.AutomationProperties.SetName(header, Title);
         header.Children.Add((FrameworkElement)Application.Current.FindResource("ClockScenery"));
-        time = Ui.Text("", 42, true);
+        time = Ui.Text("", 43, true);
         secondDigits = Ui.Text("", 17, muted: true);
+        secondDigits.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
         secondDigits.VerticalAlignment = VerticalAlignment.Bottom;
-        secondDigits.Margin = new Thickness(0, 0, 0, 6);
+        secondDigits.Margin = new Thickness(0, 0, 0, 9);
         var digits = Ui.Buttons(time, secondDigits);
         date = Ui.Text("", 13, muted: true);
         var display = Ui.Stack();
@@ -51,7 +52,7 @@ internal sealed class ClockCard : PanelCard
         display.Children.Add(date);
         header.Children.Add(new Viewbox
         {
-            Margin = new Thickness(3, 0, 88, 0),
+            Margin = new Thickness(5, 0, 124, 0),
             HorizontalAlignment = HorizontalAlignment.Left,
             StretchDirection = StretchDirection.DownOnly,
             Child = display,
@@ -61,18 +62,20 @@ internal sealed class ClockCard : PanelCard
         todayNote = Ui.Note("");
         body.Children.Add(alarm);
         body.Children.Add(todayNote);
-        Ui.Gap(body, 14);
+        Ui.Gap(body, 10);
         var actions = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 };
-        foreach (var action in new[]
+        foreach (var (iconId, action) in new[]
         {
-            Ui.Button("定时", () => Open(ClockPage.Timer)),
-            Ui.Button("日历", () => Open(ClockPage.Calendar)),
-            Ui.Button("文字编辑", OpenEditor),
+            ("timer", Ui.Button("定时", () => Open(ClockPage.Timer))),
+            ("calendar", Ui.Button("日历", () => Open(ClockPage.Calendar))),
+            ("editor", Ui.Button("文字编辑", OpenEditor)),
         })
         {
             var label = (FrameworkElement)action.Content;
             action.Content = null;
-            action.Content = new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = label };
+            var icon = new Viewbox { Width = 16, Height = 16, Child = PanelIcons.Draw(iconId, action) };
+            action.Content = new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = Ui.Buttons(icon, label) };
+            action.MinHeight = 38;
             action.Padding = new Thickness(1, 6, 1, 6);
             action.Margin = new Thickness(3, 0, 3, 0);
             actions.Children.Add(action);

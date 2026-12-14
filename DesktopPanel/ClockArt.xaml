@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Geometry x:Key="Pine">M0,0 L-3,9 -1,8 -5,15 -2,14 -7,22 -1,21 -1,24 1,24 1,21 7,22 2,14 5,15 1,8 3,9 Z</Geometry>
+  <Viewbox x:Key="ClockScenery" x:Shared="False" IsHitTestVisible="False" VerticalAlignment="Center">
+    <Canvas Width="300" Height="102">
+      <Canvas.Clip><RectangleGeometry Rect="0,0,300,102" RadiusX="10" RadiusY="10"/></Canvas.Clip>
+      <Canvas.OpacityMask>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+          <GradientStop Offset=".18" Color="Transparent"/>
+          <GradientStop Offset=".55" Color="#25000000"/>
+          <GradientStop Offset=".71" Color="Black"/>
+        </LinearGradientBrush>
+      </Canvas.OpacityMask>
+      <Ellipse Width="250" Height="210" Canvas.Left="116" Canvas.Top="-63" Fill="{DynamicResource SkyGlow}"/>
+      <Ellipse Width="52" Height="52" Canvas.Left="217" Canvas.Top="13" Fill="{DynamicResource Accent}" Opacity=".14"/>
+      <Ellipse Width="40" Height="40" Canvas.Left="223" Canvas.Top="19" Fill="{DynamicResource Sun}"/>
+      <Path Fill="{DynamicResource Accent}" Data="M198,20 l1,-5 1,5 4,1 -4,1 -1,5 -1,-5 -4,-1 Z M275,13 l1,-4 1,4 3,1 -3,1 -1,4 -1,-4 -3,-1 Z M216,9 h2 v2 h-2 Z M175,32 h2 v2 h-2 Z M261,24 h2 v2 h-2 Z"/>
+      <Path Fill="{DynamicResource RidgeFar}" Data="M52,89 L126,61 153,66 174,48 189,53 211,31 229,47 238,44 252,53 282,33 300,45 V102 H52Z"/>
+      <Path Fill="{DynamicResource Accent}" Opacity=".48" Data="M189,53 L211,31 229,47 215,41 211,44 208,40 201,48 202,44 Z M254,52 L282,33 276,42 275,40 Z"/>
+      <Path Fill="{DynamicResource RidgeMid}" Data="M65,86 L130,73 153,75 170,68 197,58 214,63 232,68 256,57 275,54 300,43 V102 H65Z"/>
+      <Path Fill="{DynamicResource RidgeNear}" Data="M0,100 L129,79 158,73 187,77 216,84 245,75 265,64 300,57 V102 H0Z"/>
+      <Path Fill="{DynamicResource Accent}" Opacity=".36" Data="M154,85 Q205,82 258,86 L233,88 210,88 224,91 203,93 214,96 186,96 208,92 198,89 215,86 Z"/>
+      <Path Fill="{DynamicResource SettingsSurface}" Data="M0,89 L143,82 178,89 210,102 246,89 270,79 300,71 V102 H0Z"/>
+      <Canvas>
+        <Canvas.Resources>
+          <Style TargetType="Path">
+            <Setter Property="Data" Value="{StaticResource Pine}"/>
+            <Setter Property="Fill" Value="{DynamicResource SettingsSurface}"/>
+          </Style>
+        </Canvas.Resources>
+        <Path Canvas.Left="143" Canvas.Top="72"><Path.RenderTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="150" Canvas.Top="65"><Path.RenderTransform><ScaleTransform ScaleX="0.95" ScaleY="0.95"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="157" Canvas.Top="74"><Path.RenderTransform><ScaleTransform ScaleX="0.6" ScaleY="0.6"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="164" Canvas.Top="79"><Path.RenderTransform><ScaleTransform ScaleX="0.44" ScaleY="0.44"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="170" Canvas.Top="76"><Path.RenderTransform><ScaleTransform ScaleX="0.62" ScaleY="0.62"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="176" Canvas.Top="82"><Path.RenderTransform><ScaleTransform ScaleX="0.42" ScaleY="0.42"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="183" Canvas.Top="83"><Path.RenderTransform><ScaleTransform ScaleX="0.5" ScaleY="0.5"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="238" Canvas.Top="86"><Path.RenderTransform><ScaleTransform ScaleX="0.4" ScaleY="0.4"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="245" Canvas.Top="80"><Path.RenderTransform><ScaleTransform ScaleX="0.58" ScaleY="0.58"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="251" Canvas.Top="76"><Path.RenderTransform><ScaleTransform ScaleX="0.63" ScaleY="0.63"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="256" Canvas.Top="70"><Path.RenderTransform><ScaleTransform ScaleX="0.85" ScaleY="0.85"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="264" Canvas.Top="72"><Path.RenderTransform><ScaleTransform ScaleX="0.62" ScaleY="0.62"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="271" Canvas.Top="54"><Path.RenderTransform><ScaleTransform ScaleX="1.24" ScaleY="1.24"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="277" Canvas.Top="68"><Path.RenderTransform><ScaleTransform ScaleX="0.62" ScaleY="0.62"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="285" Canvas.Top="48"><Path.RenderTransform><ScaleTransform ScaleX="1.48" ScaleY="1.48"/></Path.RenderTransform></Path>
+        <Path Canvas.Left="295" Canvas.Top="35"><Path.RenderTransform><ScaleTransform ScaleX="1.9" ScaleY="1.9"/></Path.RenderTransform></Path>
+      </Canvas>
+    </Canvas>
+  </Viewbox>
+</ResourceDictionary>

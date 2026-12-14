@@ -86,6 +86,16 @@ internal sealed class ThemeCatalog
         resources["Ink"] = Brush(theme.Text);
         resources["Muted"] = Brush(theme.Muted);
         resources["Accent"] = Brush(theme.Accent);
+        var glow = (Color)ColorConverter.ConvertFromString(theme.Accent);
+        resources["SkyGlow"] = new RadialGradientBrush(Color.FromArgb(106, glow.R, glow.G, glow.B),
+            Color.FromArgb(0, glow.R, glow.G, glow.B));
+        resources["Sun"] = Brush(preferences.Theme switch
+        {
+            "midnight" => "#FFE4BC", "dark" => "#FFE2A1", "light" => "#FFBB60", _ => theme.Accent,
+        });
+        resources["RidgeFar"] = Tint(theme.Surface, theme.Accent, 0.58);
+        resources["RidgeMid"] = Tint(theme.Surface, theme.Accent, 0.36);
+        resources["RidgeNear"] = Tint(theme.Surface, theme.Accent, 0.19);
         resources["AccentInk"] = Brush(theme.AccentText);
         resources["Radius"] = new CornerRadius(Math.Clamp(theme.Radius, 0, 30));
         resources["Spacing"] = new Thickness(0, 0, 0, Math.Clamp(theme.Spacing, 4, 22));
