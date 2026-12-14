@@ -131,6 +131,20 @@ Equal("0x6553F100", QuickAnswers.Find("dec 1700000000", start).First().Value, "e
 Equal("0o1777777777777777777777", QuickAnswers.Find("0xFFFFFFFFFFFFFFFF", start).Last().Value, "unsigned max");
 foreach (string invalidNumber in new[] { "0x", "0b2", "0o8", "18446744073709551616", "" })
     Equal(0, QuickAnswers.Find(invalidNumber, start).Count(), "invalid or overflowing integer");
+Equal(768m, Calculator.Evaluate("(128 + 64)*4"), "parentheses");
+Equal(0.3m, Calculator.Evaluate("0.1 + 0.2"), "decimal addition");
+Equal(-5m, Calculator.Evaluate("1+2*-3"), "precedence and unary minus");
+Equal(1m, Calculator.Evaluate(" 13 % 4 "), "remainder");
+Equal(2m, Calculator.Evaluate("12/3/2"), "left associativity");
+foreach (var bad in new[] { "1/0", "1.2.3", "(2+3", "2 +", "3 4", "1;exit", new string('9', 40) })
+{
+    try
+    {
+        Calculator.Evaluate(bad);
+        throw new InvalidOperationException("invalid expression accepted: " + bad);
+    }
+    catch (Exception error) when (error is FormatException or ArithmeticException) { }
+}
 var temp = Path.Combine(Path.GetTempPath(), "desktop-panel-checks-" + Guid.NewGuid());
 try
 {

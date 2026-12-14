@@ -59,6 +59,11 @@ internal sealed class QuickSearchWindow : ThemedWindow
     {
         var matches = SearchItem.Find(items, query.Text);
         string text = query.Text;
+        if (text.TrimStart().StartsWith('='))
+        {
+            ShowCalculation(text.TrimStart()[1..]);
+            return;
+        }
         if (ClockSchedule.ParseReminder(text, DateTimeOffset.Now) is { } alarm)
         {
             matches = matches.Prepend(new SearchItem(alarm.Label, $"提醒 · {alarm.Due.ToLocalTime():M月d日 HH:mm:ss}",
@@ -79,6 +84,21 @@ internal sealed class QuickSearchWindow : ThemedWindow
         UpdateSelection();
     }
 
+    private void ShowCalculation(string expression)
+    {
+        results.ItemsSource = null;
+        UpdateSelection();
+        try
+        {
+            string value = Calculator.Evaluate(expression).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            results.ItemsSource = new[] { new SearchItem(value, "计算结果", "", "\uE8EF", "复制", CopyText: value) };
+            results.SelectedIndex = 0;
+        }
+        catch (DivideByZeroException) { hint.Text = "除数不能为零。"; }
+        catch (OverflowException) { hint.Text = "数字超出计算范围。"; }
+        catch (FormatException) { hint.Text = "请输入完整算式，例如 =(128+64)*4"; }
+    }
+
     private void UpdateSelection()
     {
         var entry = Selected;
@@ -86,6 +106,8 @@ internal sealed class QuickSearchWindow : ThemedWindow
         Ui.SetCaption(run, entry?.Verb ?? "打开");
         terminal.Visibility = entry?.HasTerminal == true ? Visibility.Visible : Visibility.Collapsed;
         hint.Text = entry is null ? "没有匹配项，请换个关键词。" : "↑ ↓ 选择　Enter 执行　Esc 关闭";
+        if (string.IsNullOrWhiteSpace(query.Text))
+            hint.Text = "试试 25m 休息、now、0xFF 或 =128*4";
     }
 
     private void OnKey(object sender, KeyEventArgs e)

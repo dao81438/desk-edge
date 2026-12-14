@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../DesktopPanel/DeveloperTools.cs" Link="DeveloperTools.cs" />
+    <Compile Include="../../DesktopPanel/Calculator.cs" Link="Calculator.cs" />
     <Compile Include="../../DesktopPanel/QuickAnswers.cs" Link="QuickAnswers.cs" />
     <Compile Include="../../DesktopPanel/QuickSearch.cs" Link="QuickSearch.cs" />
     <Compile Include="../../DesktopPanel/AutoStart.cs" Link="AutoStart.cs" />
